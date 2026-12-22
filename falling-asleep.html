@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falling asleep - Pablo Tamayo</title>
+<meta name="description" content="How a Linux server decides that it is idle and suspends itself: holds, checks every minute, a hardware clock alarm and ACPI S3.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/site.css?v=4f340ac1">
+<link rel="stylesheet" href="assets/scene.css?v=e6a8387b">
+<script src="assets/scene.js?v=6117885e" defer></script>
+</head>
+<body class="deck">
+<main class="scene falling" data-step="5" data-count-step="3" data-count-to="30" data-count-ms="6000">
+  <header>
+    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="sleep-wake.html">Case study</a><a class="tab" href="falling-asleep.html" aria-current="page">Falling asleep</a><a class="tab" href="waking-up.html">Waking up</a><a class="tab" href="midnight-backup.html">Midnight backup</a><a class="tab" href="incidents.html">Incidents</a><a class="tab" href="results.html">Results</a></nav>
+    <h1>Falling asleep</h1>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="device laptop" aria-controls="about-laptop" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect class="lid" x="32" y="12" width="96" height="72" rx="6"/>
+        <path d="M18 88h124l-8 10H26z"/>
+        <path class="prompt" d="M46 34l8 7-8 7M62 49h14"/>
+      </svg>
+      <strong>Laptop</strong><span>Client</span>
+    </button>
+
+    <div class="wire hold">
+      <i class="packet" style="--d:0s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M18 6v7l5 3"/></svg></i>
+      <i class="packet" style="--d:2s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M18 6v7l5 3"/></svg></i>
+      <i class="packet" style="--d:4s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M18 6v7l5 3"/></svg></i>
+      <span>Hold, 15 min</span>
+    </div>
+
+    <button type="button" class="device ark" aria-controls="about-ark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="14" y="52" width="132" height="24" rx="5"/>
+        <path d="M14 62h132M28 76v7M132 76v7"/>
+        <path class="port" d="M24 66h12v6H24z"/>
+        <circle class="led" cx="130" cy="69" r="4"/>
+      </svg>
+      <strong>Ark</strong><span class="status" data-steps="On|On|On|Idle, # min|Idle, 30 min|Asleep">Asleep</span>
+    </button>
+
+    <div class="wire magic">
+      <span>Wake-on-LAN</span>
+    </div>
+
+    <button type="button" class="device spark" aria-controls="about-spark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="30" y="26" width="100" height="58" rx="5"/>
+        <path d="M42 26v-9M55 26v-9M68 26v-9M81 26v-9M94 26v-9M107 26v-9M42 84v9M55 84v9M68 84v9M81 84v9M94 84v9M107 84v9"/>
+        <rect x="42" y="38" width="38" height="34" rx="2"/>
+        <path d="M96 38h22v7H96v7h22v7H96"/>
+        <circle class="led" cx="118" cy="73" r="4"/>
+      </svg>
+      <strong>Spark</strong><span>ESP32</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="tab toggle">Pause</button>
+    <ol class="steps">
+      <li><button type="button"><span>Held awake</span></button></li>
+      <li><button type="button"><span>Idle checks</span></button></li>
+      <li><button type="button"><span>No answer</span></button></li>
+      <li><button type="button"><span>30 idle minutes</span></button></li>
+      <li><button type="button"><span>Alarm set</span></button></li>
+      <li><button type="button"><span>Asleep</span></button></li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="60" y="24" class="dim">Each hold lasts 15 min</text>
+        <path class="track" d="M60 60h400"/>
+        <path class="span" pathLength="1" style="--d:1.2s" d="M60 60h240"/>
+        <path class="track" d="M60 100h400"/>
+        <path class="span" pathLength="1" style="--d:3.2s" d="M140 100h240"/>
+        <path class="track" d="M60 140h400"/>
+        <path class="span" pathLength="1" style="--d:5.2s" d="M220 140h240"/>
+        <path class="cursor" d="M60 40v120"/>
+        <text x="60" y="190" class="dim mid">0</text>
+        <text x="140" y="190" class="dim mid">5</text>
+        <text x="220" y="190" class="dim mid">10</text>
+        <text x="476" y="190" class="dim end">25 min</text>
+        <path class="mark in" style="--d:6.2s" d="M260 170v28"/>
+        <text x="260" y="226" class="mid in" style="--d:6.2s">Laptop closed</text>
+        <text x="476" y="226" class="end in" style="--d:11.2s">Hold over</text>
+      </svg>
+      <div class="explain">
+        <h2>Held awake</h2>
+        <p>A computer that is working with Ark asks it to stay on. That request, a hold, lasts 15 minutes and is renewed every 5.</p>
+        <p>Ark does not count on a goodbye, because a crashed laptop could never send one. The renewals stop, and the last hold runs out by itself.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark track" d="M22 8v20"/><path class="mark good in" style="--d:0.4s" d="M22 8v20"/>
+        <text x="40" y="24">Holds</text><text x="460" y="24" class="end in" style="--d:0.4s">none</text>
+        <path class="mark track" d="M22 46v20"/><path class="mark good in" style="--d:1.0s" d="M22 46v20"/>
+        <text x="40" y="62">Terminals</text><text x="460" y="62" class="end in" style="--d:1.0s">none</text>
+        <path class="mark track" d="M22 84v20"/><path class="mark good in" style="--d:1.6s" d="M22 84v20"/>
+        <text x="40" y="100">Open connections</text><text x="460" y="100" class="end in" style="--d:1.6s">none</text>
+        <path class="mark track" d="M22 122v20"/><path class="mark good in" style="--d:2.2s" d="M22 122v20"/>
+        <text x="40" y="138">Backups, updates</text><text x="460" y="138" class="end in" style="--d:2.2s">none</text>
+        <path class="mark track" d="M22 160v20"/><path class="mark good in" style="--d:2.8s" d="M22 160v20"/>
+        <text x="40" y="176">File sync</text><text x="460" y="176" class="end in" style="--d:2.8s">up to date</text>
+        <path class="mark track" d="M22 198v20"/><path class="mark good in" style="--d:3.4s" d="M22 198v20"/>
+        <text x="40" y="214">Processor load</text><text x="460" y="214" class="end in" style="--d:3.4s">under 1.5</text>
+        <path class="mark track" d="M22 236v20"/><path class="mark good in" style="--d:4.0s" d="M22 236v20"/>
+        <text x="40" y="252">Home cable</text><text x="460" y="252" class="end in" style="--d:4.0s">plugged in</text>
+      </svg>
+      <div class="explain">
+        <h2>Idle checks</h2>
+        <p>Cron runs the idle guard, a Python script, every minute. It looks for reasons to stay on: a hold, an open terminal, connections to Git or the dashboard, backups, updates, unfinished file sync or a load above 1.5.</p>
+        <p>It also checks the network. Ark only falls asleep by itself on its home cable, because Wake-on-LAN needs that cable to bring it back.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="48">30 min idle</text>
+        <path class="track" d="M20 70h440M20 190h440"/>
+        <path class="track" d="M20 206v14M28 206v14M36 206v14M44 206v14M52 206v14M60 206v14M68 206v14M76 206v14M84 206v14M92 206v14M100 206v14M108 206v14M116 206v14M124 206v14M132 206v14M140 206v14M148 206v14M156 206v14M164 206v14M172 206v14M180 206v14M188 206v14M196 206v14M204 206v14M212 206v14M220 206v14M228 206v14M236 206v14M244 206v14M252 206v14M260 206v14M268 206v14M276 206v14M284 206v14M292 206v14M300 206v14M308 206v14M316 206v14M324 206v14M332 206v14M340 206v14M348 206v14M356 206v14M364 206v14M372 206v14M380 206v14M388 206v14M396 206v14M404 206v14M412 206v14M420 206v14"/>
+        <path class="route" pathLength="1" style="--t:2s;--d:.4s" d="M20 190L180 110"/>
+        <path class="mark bad in" style="--d:2.4s" d="M180 202v22"/>
+        <text x="180" y="252" class="warn mid in" style="--d:2.4s">File sync: no answer</text>
+        <path class="route bad" pathLength="1" style="--t:.4s;--d:3.2s" d="M180 110v80"/>
+        <path class="route" pathLength="1" style="--t:3s;--d:3.8s" d="M180 190L420 70"/>
+        <text x="300" y="178" class="in" style="--d:4.2s">Starts again</text>
+        <path class="mark in" style="--d:6.8s" d="M420 56v28"/>
+        <text x="420" y="48" class="mid in" style="--d:6.8s">Sleep</text>
+        <text x="460" y="252" class="dim end">Every minute</text>
+      </svg>
+      <div class="explain">
+        <h2>No answer</h2>
+        <p>Any check can fail. File sync may not answer, or a file may be unreadable. The guard counts that as a reason to stay on, never as “nothing found”, and the 30-minute count starts again.</p>
+        <p>The two mistakes do not cost the same. Staying on by mistake wastes some power. Sleeping by mistake can interrupt a backup.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge"><tspan class="count">30</tspan> min</text>
+        <path class="track bar" d="M20 150h440"/>
+        <path class="span up" pathLength="1" style="--d:0s" d="M20 150h440"/>
+        <path class="mark" d="M20 136v28"/>
+        <path class="mark in" style="--d:6s" d="M460 136v28"/>
+        <text x="20" y="192">16:06</text>
+        <text x="20" y="216" class="dim">Quiet</text>
+        <text x="460" y="192" class="end in" style="--d:6s">16:36</text>
+        <text x="460" y="216" class="dim end in" style="--d:6s">Time to sleep</text>
+      </svg>
+      <div class="explain">
+        <h2>30 idle minutes</h2>
+        <p>One quiet minute is not enough. Ark needs 30 in a row, and one busy check starts the count again. After waking it also stays on for at least 30 minutes.</p>
+        <p>These times are from Ark’s log of 20 December 2026: quiet at 16:06, suspended at 16:36.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge">00:00</text>
+        <path class="mark track" d="M22 130v20"/><path class="mark good in" style="--d:2s" d="M22 130v20"/>
+        <text x="40" y="146">Alarm set</text><text x="460" y="146" class="end in" style="--d:2s">Hardware clock</text>
+        <path class="mark track" d="M22 172v20"/><path class="mark good in" style="--d:4s" d="M22 172v20"/>
+        <text x="40" y="188">Files written</text><text x="460" y="188" class="end in" style="--d:4s">Memory to disk</text>
+        <path class="mark track" d="M22 214v20"/><path class="mark good in" style="--d:6s" d="M22 214v20"/>
+        <text x="40" y="230">Suspend</text><text x="460" y="230" class="end in" style="--d:6s">Last command</text>
+      </svg>
+      <div class="explain">
+        <h2>Alarm set</h2>
+        <p>First, Ark sets an alarm in its hardware clock, which keeps running during sleep. It wakes Ark at midnight, Bogotá time, for the nightly backups.</p>
+        <p>Then <code>sync</code> writes unsaved data to disk, in case the power fails during the night. Last, the guard writes <code>mem</code> to <code>/sys/power/state</code>.</p>
+      </div>
+    </section>
+    <section class="panel open">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="240" y="24" class="mid in" style="--d:2.4s">Suspend</text>
+        <path class="track" d="M240 36v220"/>
+        <text x="4" y="64">Processor</text>
+        <path class="span good" pathLength="1" style="--t:2s;--d:.4s" d="M120 58h120"/>
+        <text x="256" y="64" class="dim in" style="--d:2.4s">Off</text>
+        <text x="4" y="100">Disk</text>
+        <path class="span good" pathLength="1" style="--t:2s;--d:.4s" d="M120 94h120"/>
+        <text x="256" y="100" class="dim in" style="--d:2.4s">Off</text>
+        <text x="4" y="136">Screen</text>
+        <path class="span good" pathLength="1" style="--t:2s;--d:.4s" d="M120 130h120"/>
+        <text x="256" y="136" class="dim in" style="--d:2.4s">Off</text>
+        <text x="4" y="172">Memory</text>
+        <path class="span good" pathLength="1" style="--t:5.6s;--d:.4s" d="M120 166h336"/>
+        <text x="4" y="208">Network</text>
+        <path class="span good" pathLength="1" style="--t:5.6s;--d:.4s" d="M120 202h336"/>
+        <text x="4" y="244">Clock</text>
+        <path class="span good" pathLength="1" style="--t:5.6s;--d:.4s" d="M120 238h336"/>
+      </svg>
+      <div class="explain">
+        <h2>Asleep</h2>
+        <p>This is ACPI S3, suspend to RAM. Memory keeps its power, so every program continues where it stopped.</p>
+        <p>A full power-off would save more, but it also cuts power to Ark’s USB network card, and then no wake packet can arrive. Atlas, the larger server, can still be woken when off, so it shuts down completely.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-laptop">
+      <dl class="rows">
+        <div><dt>Hold</dt><dd>15 min</dd></div>
+        <div><dt>Renewed</dt><dd>Every 5 min</dd></div>
+        <div><dt>Renewals stop</dt><dd>After 12 h</dd></div>
+        <div><dt>Sleep now</dt><dd><code>spark sleep ark</code></dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Laptop</h2>
+        <p>The 12-hour limit is for a laptop left open. Without it, a forgotten session would keep Ark on for days.</p>
+        <p><code>spark sleep ark</code> skips the 30-minute wait but runs the same activity checks. If Ark is busy, it refuses and says why.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-ark">
+      <dl class="rows">
+        <div><dt>Idle guard</dt><dd>Python, every minute</dd></div>
+        <div><dt>Tests</dt><dd>41</dd></div>
+        <div><dt>Idle before sleep</dt><dd>30 min</dd></div>
+        <div><dt>Awake after waking</dt><dd>30 min at least</dd></div>
+        <div><dt>Nightly alarm</dt><dd>00:00, Bogotá</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Ark</h2>
+        <p>Every change between busy and idle goes to the system log with its reason, so “why was it on last night?” has an answer.</p>
+        <p>Atlas runs the same guard with other settings. It stops its virtual machines one by one, checks that none is running, and only then powers off.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-spark">
+      <dl class="rows">
+        <div><dt>During sleep</dt><dd>On</dd></div>
+        <div><dt>Board</dt><dd>ESP32, MicroPython</dd></div>
+        <div><dt>Network</dt><dd>Wi-Fi</dd></div>
+        <div><dt>Power</dt><dd>Ark’s USB port</dd></div>
+        <div><dt>Checks for messages</dt><dd>Every 7 s</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Spark</h2>
+        <p>Spark takes no part in the decision to sleep. It is the way back: a small board that stays on, so that the server does not have to.</p>
+        <p>Ark’s USB port keeps its power during suspend, so Spark keeps running. After a full power-off it would not, which is another reason to suspend.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Pablo Tamayo</footer>
+</body>
+</html>

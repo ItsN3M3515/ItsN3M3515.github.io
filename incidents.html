@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incidents - Pablo Tamayo</title>
+<meta name="description" content="Five real faults in servers that sleep: missed jobs, a lost VPN, a clock that wraps, a stale keep-awake request and a blocked wake button.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/site.css?v=4f340ac1">
+<link rel="stylesheet" href="assets/scene.css?v=e6a8387b">
+<script src="assets/scene.js?v=6117885e" defer></script>
+</head>
+<body class="deck">
+<main class="scene incidents" data-step="4" data-count-step="1" data-count-to="83" data-count-ms="8000">
+  <header>
+    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="sleep-wake.html">Case study</a><a class="tab" href="falling-asleep.html">Falling asleep</a><a class="tab" href="waking-up.html">Waking up</a><a class="tab" href="midnight-backup.html">Midnight backup</a><a class="tab" href="incidents.html" aria-current="page">Incidents</a><a class="tab" href="results.html">Results</a></nav>
+    <h1>Incidents</h1>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="device ark" aria-controls="about-ark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="14" y="52" width="132" height="24" rx="5"/>
+        <path d="M14 62h132M28 76v7M132 76v7"/>
+        <path class="port" d="M24 66h12v6H24z"/>
+        <circle class="led" cx="130" cy="69" r="4"/>
+      </svg>
+      <strong>Ark</strong><span class="status" data-steps="Nightly jobs|VPN|||"></span>
+    </button>
+
+    <div class="wire"><span>Wake-on-LAN</span></div>
+
+    <button type="button" class="device spark" aria-controls="about-spark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="30" y="26" width="100" height="58" rx="5"/>
+        <path d="M42 26v-9M55 26v-9M68 26v-9M81 26v-9M94 26v-9M107 26v-9M42 84v9M55 84v9M68 84v9M81 84v9M94 84v9M107 84v9"/>
+        <rect x="42" y="38" width="38" height="34" rx="2"/>
+        <path d="M96 38h22v7H96v7h22v7H96"/>
+        <circle class="led" cx="118" cy="73" r="4"/>
+      </svg>
+      <strong>Spark</strong><span class="status" data-steps="||Clock||Wake button">Wake button</span>
+    </button>
+
+    <div class="wire magic">
+      <i class="packet" style="--d:8s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
+      <span>Wake-on-LAN</span>
+    </div>
+
+    <button type="button" class="device atlas" aria-controls="about-atlas" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="32" y="12" width="96" height="66" rx="6"/>
+        <path d="M18 88h124l-8 10H26z"/>
+        <rect x="46" y="28" width="30" height="34" rx="3"/><rect x="84" y="28" width="30" height="34" rx="3"/>
+        <circle class="led" cx="80" cy="93" r="3"/>
+      </svg>
+      <strong>Atlas</strong><span class="status" data-steps="|||Idle shutdown|"></span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="tab toggle">Pause</button>
+    <ol class="steps">
+      <li><button type="button"><span>Jobs missed</span></button></li>
+      <li><button type="button"><span>VPN lost</span></button></li>
+      <li><button type="button"><span>Wake refused</span></button></li>
+      <li><button type="button"><span>Atlas stayed on</span></button></li>
+      <li><button type="button"><span>Wake button blocked</span></button></li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="track" d="M20 62h440"/>
+        <path class="span up" pathLength="1" style="--d:.4s" d="M20 62h100"/>
+        <path class="span up" pathLength="1" style="--d:3.4s" d="M300 62h160"/>
+        <text x="20" y="36" class="dim">Awake</text>
+        <text x="210" y="36" class="dim mid in" style="--d:1.4s">Asleep</text>
+        <text x="300" y="36" class="dim in" style="--d:3.4s">Awake</text>
+        <g class="in" style="--d:2.2s"><path class="mark bad" d="M210 48v44"/><text x="210" y="116" class="warn mid">Jobs missed</text><text x="210" y="140" class="dim mid">02:00 UTC</text></g>
+        <g class="in" style="--d:5.4s"><path class="mark good" d="M380 48v44"/><text x="380" y="116" class="mid">Jobs run</text><text x="380" y="140" class="dim mid">3 min after waking</text></g>
+        <text x="20" y="196">Log disk</text>
+        <path class="track bar" d="M20 218h440"/>
+        <path class="used bar" d="M20 218h106"/>
+        <path class="left bar in" style="--d:7s" d="M20 218h22"/>
+        <text x="126" y="252" class="dim mid">24%</text>
+        <text x="42" y="252" class="mid in" style="--d:7s">5%</text>
+      </svg>
+      <div class="explain">
+        <h2>Jobs missed</h2>
+        <p>Ark’s log disk was full and backups were missing. The scheduler, cron, was set to run both jobs at 02:00 UTC. Ark was asleep at that hour, and cron does not go back to jobs it missed.</p>
+        <p>Now a script checks every minute for overdue jobs, and runs them 3 minutes after a wake. Its first run made a new backup and took the log disk from 24% to 5%. The disk had been cleared by hand the day before.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge"><tspan class="count">83</tspan> s</text>
+        <path class="track bar" d="M20 164h440"/>
+        <path class="bad bar tint" pathLength="1" d="M20 164h440"/>
+        <g class="dim"><text x="20" y="138" class="dim">1</text><text x="126" y="138" class="dim mid in" style="--d:1.9s">2</text><text x="237" y="138" class="dim mid in" style="--d:4s">3</text><text x="349" y="138" class="dim mid in" style="--d:6s">4</text></g>
+        <path class="mark bad" d="M20 150v28"/>
+        <path class="mark bad in" style="--d:1.9s" d="M126 150v28"/>
+        <path class="mark bad in" style="--d:4s" d="M237 150v28"/>
+        <path class="mark bad in" style="--d:6s" d="M349 150v28"/>
+        <path class="mark good in" style="--d:8s" d="M460 150v28"/>
+        <text x="20" y="206" class="warn">Failed checks</text>
+        <text x="349" y="206" class="mid in" style="--d:6s">Restart</text>
+        <text x="460" y="206" class="end in" style="--d:8s">Online</text>
+      </svg>
+      <div class="explain">
+        <h2>VPN lost</h2>
+        <p>On 27 October 2026 Ark woke normally. About 2 minutes later its VPN, Tailscale, lost its control server, so other devices saw Ark as offline. One check right after waking would have missed it.</p>
+        <p>So a watcher checks every 20 seconds. After 4 failures in a row it restarts Tailscale, but only if the control server can be reached: an internet outage causes no restarts. Ark was back 83 seconds after the first failed check.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="track" d="M20 180h440M268 180V80"/>
+        <path class="run" pathLength="1" d="M20 180L420 18.7"/>
+        <path class="old" pathLength="1" d="M24 183L268 85V180L420 118.7"/>
+        <text x="332" y="34" class="end in" style="--d:5s">New clock</text>
+        <text x="350" y="172" class="warn in" style="--d:6s">Old counter</text>
+        <text x="20" y="206" class="dim">0</text>
+        <text x="268" y="206" class="dim mid">12.4 days</text>
+        <text x="420" y="206" class="dim mid">20 days</text>
+        <text x="20" y="250" class="in" style="--d:7.4s">Simulated: 20 days counted exactly</text>
+      </svg>
+      <div class="explain">
+        <h2>Wake refused</h2>
+        <p>Spark refused to wake Atlas: “wake cooldown”, a limit that should last 10 seconds. It also showed an uptime of minus 5 days. In MicroPython the millisecond counter goes back to zero every 12.4 days, and a difference over 6.2 days comes out wrong.</p>
+        <p>The new clock adds up the small steps between readings, so it never goes back. In a simulation, a wake 7 days later is accepted, and a second one within 10 seconds is still refused.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="200" y="24" class="mid">Desktop restarts</text>
+        <path class="track" d="M200 36V178"/>
+        <text x="20" y="66" class="dim">Before</text>
+        <text x="460" y="66" class="warn end in" style="--d:2.8s">Request renewed</text>
+        <path class="track" d="M20 88h440"/>
+        <path class="span old-hold" pathLength="1" style="--d:.6s" d="M20 88h440"/>
+        <text x="20" y="138" class="dim">After</text>
+        <text x="212" y="138" class="in" style="--d:6.2s">Request ends</text>
+        <path class="track" d="M20 160h440"/>
+        <path class="span" pathLength="1" style="--d:5s" d="M20 160h180"/>
+        <path class="span up" pathLength="1" style="--d:6.4s" d="M200 160h160"/>
+        <path class="mark in" style="--d:8s" d="M360 146v28"/>
+        <text x="280" y="202" class="dim mid in" style="--d:6.8s">30 min 43 s idle</text>
+        <text x="374" y="202" class="in" style="--d:8s">Off</text>
+      </svg>
+      <div class="explain">
+        <h2>Atlas stayed on</h2>
+        <p>A computer can ask Atlas to stay awake, for up to 12 hours. The desktop had made such a request and then restarted. The request was saved on disk, so the desktop kept renewing it, although the work had ended.</p>
+        <p>Now each request stores the ID of the boot that made it, and ends when that computer restarts. Nine tests cover this. After the fix, Atlas powered off by itself, 30 minutes and 43 seconds after its idle count began.</p>
+      </div>
+    </section>
+    <section class="panel open">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="330" y="22" class="mid">ntfy.sh</text>
+        <path class="track" d="M330 34v180M180 134v80"/>
+        <text x="180" y="238" class="mid">Worker</text>
+        <g class="move" style="--x:-142px;--d:.6s"><rect class="bad" x="146" y="69" width="70" height="30" rx="6"/><text x="181" y="90" class="mid">Origin</text><path class="bytes ff" d="M225 84h93"/></g>
+        <path class="mark bad in" style="--d:2s" d="M330 66v36"/>
+        <text x="346" y="90" class="warn in" style="--d:2s">403, refused</text>
+        <g class="move" style="--x:-94px;--d:3.4s"><rect class="bad" x="98" y="159" width="70" height="30" rx="6"/><text x="133" y="180" class="mid">Origin</text><path class="bytes ff move" style="--x:-169px;--d:5s" d="M346 174h93"/></g>
+        <path class="mark good in" style="--d:6.2s" d="M330 156v36"/>
+        <text x="346" y="148" class="in" style="--d:6.4s">Accepted</text>
+        <text x="476" y="262" class="end in" style="--d:7.4s">Spark answered in 10 s</text>
+      </svg>
+      <div class="explain">
+        <h2>Wake button blocked</h2>
+        <p>In December 2026 the dashboard’s Wake button failed and said to check the internet, which was fine. The message service, ntfy.sh, had begun to refuse posts from web pages: it answered 403 to any with an Origin header, which browsers add.</p>
+        <p>Now a small Cloudflare Worker passes the message on without that header. It accepts only the dashboard’s address and stores nothing. Spark answered the first request sent through it, a pairing, in 10 seconds. The button now shows the real error too.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-ark">
+      <dl class="rows">
+        <div><dt>System</dt><dd>Alpine Linux</dd></div>
+        <div><dt>Overdue check</dt><dd>Every minute</dd></div>
+        <div><dt>After a failure</dt><dd>Next try in 1 h</dd></div>
+        <div><dt>VPN check</dt><dd>Every 20 s</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Ark</h2>
+        <p>The first version of the script ran a daily job once 24 hours had passed. If the last run was in the afternoon, the midnight wake came too early and that night had no backup. Now it runs once per calendar day.</p>
+        <p>A lock stops a second run from starting while one is still working.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-spark">
+      <dl class="rows">
+        <div><dt>Board</dt><dd>ESP32, MicroPython</dd></div>
+        <div><dt>Counter wraps</dt><dd>Every 12.4 days</dd></div>
+        <div><dt>Wake cooldown</dt><dd>10 s</dd></div>
+        <div><dt>Clock fixed in</dt><dd>Firmware 0.4.1</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Spark</h2>
+        <p>The cooldown was only the visible part. The same counter also timed the Wi-Fi reconnection and the single-use codes for requests at home. All of them now use the new clock.</p>
+        <p>On the real board, a second wake right after the first was refused, and a third 11 seconds later was accepted.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-atlas">
+      <dl class="rows">
+        <div><dt>Type</dt><dd>Laptop used as a server</dd></div>
+        <div><dt>System</dt><dd>Proxmox, virtual machines</dd></div>
+        <div><dt>Powers off</dt><dd>After 30 idle min</dd></div>
+        <div><dt>Idle guard</dt><dd>41 tests</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Atlas</h2>
+        <p>Before it powers off, the idle guard stops the virtual machines. If one does not stop, Atlas stays on.</p>
+        <p>The guard has a limit of its own as well: it ignores any request written more than a day ago, whatever end time it carries. A mistake on another computer cannot keep Atlas on for days.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Pablo Tamayo</footer>
+</body>
+</html>

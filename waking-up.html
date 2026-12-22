@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waking up - Pablo Tamayo</title>
+<meta name="description" content="How a laptop wakes a suspended Linux server through an ESP32: signed relay messages, replay protection and Wake-on-LAN.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/site.css?v=4f340ac1">
+<link rel="stylesheet" href="assets/scene.css?v=e6a8387b">
+<script src="assets/scene.js?v=6117885e" defer></script>
+</head>
+<body class="deck">
+<main class="scene waking" data-step="5" data-count-step="4" data-count-to="9" data-count-ms="3000">
+  <header>
+    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="sleep-wake.html">Case study</a><a class="tab" href="falling-asleep.html">Falling asleep</a><a class="tab" href="waking-up.html" aria-current="page">Waking up</a><a class="tab" href="midnight-backup.html">Midnight backup</a><a class="tab" href="incidents.html">Incidents</a><a class="tab" href="results.html">Results</a></nav>
+    <h1>Waking up</h1>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="device laptop" aria-controls="about-laptop" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="32" y="12" width="96" height="66" rx="6"/>
+        <path d="M18 88h124l-8 10H26z"/>
+        <path class="prompt" d="M46 34l8 7-8 7M62 49h14"/>
+      </svg>
+      <strong>Laptop</strong><span>Client</span>
+    </button>
+
+    <div class="wire command">
+      <i class="packet"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M2 4l16 11L34 4"/></svg></i>
+      <b>ntfy.sh</b>
+      <span>Signed command</span>
+    </div>
+
+    <button type="button" class="device spark" aria-controls="about-spark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="30" y="26" width="100" height="58" rx="5"/>
+        <path d="M42 26v-9M55 26v-9M68 26v-9M81 26v-9M94 26v-9M107 26v-9M42 84v9M55 84v9M68 84v9M81 84v9M94 84v9M107 84v9"/>
+        <rect x="42" y="38" width="38" height="34" rx="2"/>
+        <path d="M96 38h22v7H96v7h22v7H96"/>
+        <circle class="led" cx="118" cy="73" r="4"/>
+      </svg>
+      <strong>Spark</strong><span>ESP32</span>
+    </button>
+
+    <div class="wire magic">
+      <i class="packet" style="--d:0s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
+      <i class="packet" style="--d:3s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
+      <i class="packet" style="--d:10s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
+      <span>Wake-on-LAN</span>
+    </div>
+
+    <button type="button" class="device ark" aria-controls="about-ark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="14" y="52" width="132" height="24" rx="5"/>
+        <path d="M14 62h132M28 76v7M132 76v7"/>
+        <path class="port" d="M24 66h12v6H24z"/>
+        <circle class="led" cx="130" cy="69" r="4"/>
+      </svg>
+      <strong>Ark</strong><span class="status" data-steps="Asleep|Asleep|Asleep|Asleep|Waking, # s|On">On</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="tab toggle">Pause</button>
+    <ol class="steps">
+      <li><button type="button"><span>Ark asleep</span></button></li>
+      <li><button type="button"><span>Signed command</span></button></li>
+      <li><button type="button"><span>Signature checked</span></button></li>
+      <li><button type="button"><span>Wake-on-LAN packet</span></button></li>
+      <li><button type="button"><span>Waking</span></button></li>
+      <li><button type="button"><span>Ark on</span></button></li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark track" d="M22 8v20"/><path class="mark good in" style="--d:0.6s" d="M22 8v20"/>
+        <text x="40" y="24">SSH logins</text><text x="460" y="24" class="end in" style="--d:0.6s">none</text>
+        <path class="mark track" d="M22 42v20"/><path class="mark good in" style="--d:1.2s" d="M22 42v20"/>
+        <text x="40" y="58">Git pushes</text><text x="460" y="58" class="end in" style="--d:1.2s">none</text>
+        <path class="mark track" d="M22 76v20"/><path class="mark good in" style="--d:1.8s" d="M22 76v20"/>
+        <text x="40" y="92">Backups</text><text x="460" y="92" class="end in" style="--d:1.8s">none</text>
+        <path class="mark track" d="M22 110v20"/><path class="mark good in" style="--d:2.4s" d="M22 110v20"/>
+        <text x="40" y="126">Sync traffic</text><text x="460" y="126" class="end in" style="--d:2.4s">none</text>
+        <path class="mark track" d="M22 144v20"/><path class="mark good in" style="--d:3.0s" d="M22 144v20"/>
+        <text x="40" y="160">Updates</text><text x="460" y="160" class="end in" style="--d:3.0s">none</text>
+        <path class="track bar" d="M20 208h440"/>
+        <path class="span up" pathLength="1" style="--d:3.6s" d="M20 208h440"/>
+        <path class="mark in" style="--d:9.6s" d="M460 194v28"/>
+        <text x="20" y="246" class="dim">Idle</text>
+        <text x="460" y="246" class="end in" style="--d:9.6s">30 min</text>
+      </svg>
+      <div class="explain">
+        <h2>Ark asleep</h2>
+        <p>Every minute, Ark checks for reasons to stay on: SSH logins, Git pushes, backups, sync traffic and updates. If a check cannot tell, that counts as busy.</p>
+        <p>After 30 idle minutes it writes <code>mem</code> to <code>/sys/power/state</code>, an ACPI S3 suspend. RAM stays powered, and so does the USB network adapter, with Wake-on-LAN armed.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="24" class="in" style="--d:0.2s">wake</text><path class="bytes ff in" style="--d:0.2s" d="M20 48h18"/>
+        <text x="108" y="24" class="in" style="--d:0.6s">ark</text><path class="bytes ff in" style="--d:0.6s" d="M108 48h18"/>
+        <text x="184" y="24" class="in" style="--d:1.0s">Time</text><path class="bytes ff in" style="--d:1.0s" d="M184 48h18"/>
+        <text x="276" y="24" class="in" style="--d:1.4s">Expiry</text><path class="bytes ff in" style="--d:1.4s" d="M276 48h18"/>
+        <text x="372" y="24" class="in" style="--d:1.8s">Nonce</text><path class="bytes ff in" style="--d:1.8s" d="M372 48h93"/>
+        <g class="gone" style="--d:3.4s"><path class="bytes ff move" style="--y:-74px;--t:1s;--d:2.4s" d="M20 122h18M108 122h18M184 122h18M276 122h18M372 122h93"/></g>
+        <path class="bytes sig move" style="--x:-90px;--y:-82px;--t:1s;--d:3.8s" d="M262 204h193"/>
+        <rect class="disc" x="4" y="92" width="472" height="60" rx="8"/><text x="240" y="128" class="mid">HMAC-SHA256 with the key</text>
+        <path class="bytes ff in" style="--d:3.4s" d="M20 204h193"/>
+        <text x="20" y="242" class="in" style="--d:3.4s">Message</text>
+        <text x="262" y="242" class="in" style="--d:4.8s">Signature</text>
+      </svg>
+      <div class="explain">
+        <h2>Signed command</h2>
+        <p><code>spark wake ark --remote</code> builds a small JSON command and signs it with HMAC-SHA256. Only Spark and its paired clients hold the key.</p>
+        <p>The router has no open port. The laptop publishes the message to a private topic on ntfy.sh, and Spark polls that topic every 7 seconds. Topic names are derived from the key, so they cannot be guessed.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark track" d="M22 12v20"/><path class="mark good in" style="--d:0.8s" d="M22 12v20"/>
+        <text x="40" y="28">Signature matches</text><text x="460" y="28" class="end in" style="--d:0.8s">Passed</text>
+        <path class="mark track" d="M22 54v20"/><path class="mark good in" style="--d:1.7s" d="M22 54v20"/>
+        <text x="40" y="70">Inside the time window</text><text x="460" y="70" class="end in" style="--d:1.7s">Passed</text>
+        <path class="mark track" d="M22 96v20"/><path class="mark good in" style="--d:2.6s" d="M22 96v20"/>
+        <text x="40" y="112">Nonce never used</text><text x="460" y="112" class="end in" style="--d:2.6s">Passed</text>
+        <path class="mark track" d="M22 138v20"/><path class="mark good in" style="--d:3.5s" d="M22 138v20"/>
+        <text x="40" y="154">Cooldown over</text><text x="460" y="154" class="end in" style="--d:3.5s">Passed</text>
+        <path class="mark track" d="M22 210v20"/><path class="mark bad in" style="--d:7s" d="M22 210v20"/>
+        <text x="40" y="226">Same message, sent again</text><text x="460" y="226" class="end warn in" style="--d:7s">Rejected</text>
+      </svg>
+      <div class="explain">
+        <h2>Signature checked</h2>
+        <p>Spark recomputes the HMAC and drops anything that does not match. The command must be inside its time window, with 60 seconds allowed for clock drift, and may live 600 seconds at most.</p>
+        <p>Spark remembers the last 32 nonces, so a copied message is refused. Nonces of wake commands are also written to flash, so a power cut does not erase them. Each target also has a 10-second cooldown.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="12" y="22" class="in" style="--d:0.2s">6 × 0xFF</text>
+        <text x="112" y="22" class="in" style="--d:1s">16 × MAC address</text>
+        <path class="bytes ff in" style="--d:0.2s" d="M22 36v145"/>
+        <path class="bytes in" style="--d:1.16s" d="M57 36v145"/>
+        <path class="bytes in" style="--d:1.32s" d="M84 36v145"/>
+        <path class="bytes in" style="--d:1.48s" d="M111 36v145"/>
+        <path class="bytes in" style="--d:1.64s" d="M138 36v145"/>
+        <path class="bytes in" style="--d:1.8s" d="M165 36v145"/>
+        <path class="bytes in" style="--d:1.96s" d="M192 36v145"/>
+        <path class="bytes in" style="--d:2.12s" d="M219 36v145"/>
+        <path class="bytes in" style="--d:2.28s" d="M246 36v145"/>
+        <path class="bytes in" style="--d:2.44s" d="M273 36v145"/>
+        <path class="bytes in" style="--d:2.6s" d="M300 36v145"/>
+        <path class="bytes in" style="--d:2.76s" d="M327 36v145"/>
+        <path class="bytes in" style="--d:2.92s" d="M354 36v145"/>
+        <path class="bytes in" style="--d:3.08s" d="M381 36v145"/>
+        <path class="bytes in" style="--d:3.24s" d="M408 36v145"/>
+        <path class="bytes in" style="--d:3.4s" d="M435 36v145"/>
+        <path class="bytes in" style="--d:3.56s" d="M462 36v145"/>
+        <path class="track" d="M22 222h400"/>
+        <path class="mark in" style="--d:0s" d="M22 208v28"/>
+        <text x="22" y="256" class="dim mid">0 s</text>
+        <path class="mark in" style="--d:3s" d="M142 208v28"/>
+        <text x="142" y="256" class="dim mid">3 s</text>
+        <path class="mark in" style="--d:10s" d="M422 208v28"/>
+        <text x="422" y="256" class="dim mid">10 s</text>
+      </svg>
+      <div class="explain">
+        <h2>Wake-on-LAN packet</h2>
+        <p>The packet is 102 bytes: six <code>0xFF</code>, then Ark’s MAC address 16 times. It goes out as a UDP broadcast to port 9.</p>
+        <p>UDP packets can get lost, so Spark sends three bursts, at 0, 3 and 10 seconds, to both of Ark’s network cards. Its signed reply proves that the packet left, not that Ark woke, so the laptop keeps checking Ark itself.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge"><tspan class="count">9</tspan> s</text>
+        <path class="track bar" d="M20 150h440"/>
+        <path class="good bar tint" pathLength="1" style="--t:3s" d="M20 150h440"/>
+        <path class="mark good in" style="--d:0s" d="M20 136v28"/>
+        <path class="mark good in" style="--d:1s" d="M167 136v28"/>
+        <path class="mark good in" style="--d:2s" d="M313 136v28"/>
+        <path class="mark good in" style="--d:3s" d="M460 136v28"/>
+        <text x="20" y="192">Network</text>
+        <text x="167" y="192" class="mid in" style="--d:1s">Firmware</text>
+        <text x="313" y="192" class="mid in" style="--d:2s">Kernel</text>
+        <text x="460" y="192" class="end in" style="--d:3s">Online</text>
+      </svg>
+      <div class="explain">
+        <h2>Waking</h2>
+        <p>The network card sees the packet and signals the chipset. The firmware resumes the kernel from RAM, so nothing boots from zero.</p>
+        <p>From packet to answer took 9 seconds, measured in November 2026. Through the relay it is usually 7 to 30 seconds, because Spark has to poll first.</p>
+      </div>
+    </section>
+    <section class="panel open">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="4" y="86">Due jobs</text>
+        <text x="4" y="146">Hold</text>
+        <path class="track" d="M110 80h348"/>
+        <path class="mark good in" style="--d:.8s" d="M144.8 66v28"/>
+        <text x="158" y="64" class="dim in" style="--d:.8s">Run after 3 min</text>
+        <path class="track bar" d="M110 140h348"/>
+        <path class="span" pathLength="1" style="--d:0s;--t:8s" d="M110 140h348"/>
+        <path class="mark in" style="--d:0.00s" d="M110 126v28"/>
+        <path class="mark in" style="--d:1.33s" d="M168 126v28"/>
+        <path class="mark in" style="--d:2.67s" d="M226 126v28"/>
+        <path class="mark in" style="--d:4.00s" d="M284 126v28"/>
+        <path class="mark in" style="--d:5.33s" d="M342 126v28"/>
+        <path class="mark in" style="--d:6.67s" d="M400 126v28"/>
+        <path class="mark in" style="--d:8.00s" d="M458 126v28"/>
+        <text x="110" y="206" class="dim mid">0</text>
+        <text x="226" y="206" class="dim mid">10 min</text>
+        <text x="342" y="206" class="dim mid">20 min</text>
+        <text x="476" y="206" class="dim end">30 min</text>
+        <path class="head" d="M110 44v130"/>
+      </svg>
+      <div class="explain">
+        <h2>Ark on</h2>
+        <p>Jobs that came due while Ark slept, such as backups, run 3 minutes after the wake.</p>
+        <p>The idle count starts again from zero. A machine working with Ark renews a hold every 5 minutes, for 12 hours at most, so Ark does not fall asleep in the middle of the work.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-laptop">
+      <dl class="rows">
+        <div><dt>Command</dt><dd><code>spark wake ark --remote</code></dd></div>
+        <div><dt>At home</dt><dd>Straight to Spark</dd></div>
+        <div><dt>Elsewhere</dt><dd>Relay, ntfy.sh</dd></div>
+        <div><dt>Relay round trip</dt><dd>13 s</dd></div>
+        <div><dt>Worker limit</dt><dd>1024 bytes</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Laptop</h2>
+        <p>Ark has other ways to wake. The desktop, on the same network, sends the packets itself and uses Spark only if that fails. A clock alarm wakes Ark at midnight, Bogotá time, for backups.</p>
+        <p>The web dashboard has a Wake button too. ntfy.sh refuses posts from web pages, so a small Cloudflare Worker passes them on to ntfy.sh, where Spark reads them. It accepts only the dashboard’s origin, stores nothing and holds no keys.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-spark">
+      <dl class="rows">
+        <div><dt>Board</dt><dd>ESP32-D0WD-V3, 4 MB flash</dd></div>
+        <div><dt>Runtime</dt><dd>MicroPython 1.29</dd></div>
+        <div><dt>Firmware</dt><dd>0.6.1, compiled bytecode</dd></div>
+        <div><dt>Watchdog</dt><dd>30 s</dd></div>
+        <div><dt>Wi-Fi lost</dt><dd>Reconnect 30 s, radio 3 min, reboot 15 min</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Spark</h2>
+        <p>After 5 failed boots in a row, a launcher goes back to the last version known to work.</p>
+        <p>At home, a challenge replaces the clock: the client fetches a single-use nonce, valid for 30 seconds and bound to its IP address, and signs the request with it.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-ark">
+      <dl class="rows">
+        <div><dt>System</dt><dd>Alpine Linux</dd></div>
+        <div><dt>Holds</dt><dd>Git, backups, file sync</dd></div>
+        <div><dt>Network</dt><dd>Realtek RTL8153, USB</dd></div>
+        <div><dt>Sleep</dt><dd>ACPI S3 after 30 idle min</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Ark</h2>
+        <p>Known limit: a forced power-off, such as holding the power button, leaves Wake-on-LAN unarmed until the next clean boot.</p>
+        <p>Ark’s USB port powers Spark, so Spark needs its own wall charger before Ark can be fully powered off.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Pablo Tamayo</footer>
+</body>
+</html>

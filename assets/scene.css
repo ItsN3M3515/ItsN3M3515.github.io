@@ -1,0 +1,343 @@
+/* Animated scenes. scene.js sets data-step on .scene, .open on one .panel and
+   .paused on .scene; everything here follows them.
+   Without JavaScript the last step is drawn and every panel is listed. */
+.deck { min-height: 100svh; display: flex; flex-direction: column; }
+.deck footer { width: 100%; max-width: 76rem; padding-block: 1rem 1.25rem; }
+.scene {
+  --warn: #d29922;
+  flex: 1; width: 100%; max-width: 76rem; padding-block: 1.25rem .5rem;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 1.75rem;
+}
+/* The same tabs, in the same order, on every page of the project. */
+.scene header { display: flex; flex-direction: column; gap: 2rem; }
+/* Plain text, so the title leads and boxes stay for buttons. The way out stands
+   left, the project's pages right. Outer labels line up with the page's edges. */
+.scene .links { --pad: .8rem; gap: .25rem; margin: 0 calc(-1 * var(--pad)); }
+.scene .links .tab { padding-inline: var(--pad); border-color: transparent; color: var(--muted); font-weight: 500; }
+.scene .links .tab:first-child { margin-right: auto; }
+.scene .links .tab:is(:hover, [aria-current]) { color: var(--ink); }
+.scene .links .tab[aria-current] { background: var(--raised); }
+.scene button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.scene button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: .3rem; }
+
+/* The three machines. Each opens its own details. */
+.stage { --size: clamp(5.2rem, 15vw, 12rem); display: grid; grid-template-columns: var(--size) 1fr var(--size) 1fr var(--size); align-items: start; }
+.scene .device {
+  padding: 0; display: flex; flex-direction: column; align-items: center; text-align: center;
+  transition: transform .15s var(--ease);
+}
+.device:hover { transform: scale(1.04); }
+.device:active { transform: scale(.96); }
+.device > svg { width: 100%; height: auto; margin-bottom: .4rem; }
+.device strong { font-size: 1.3rem; line-height: 1.3; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: .25em; transition: text-decoration-color .15s; }
+.device:hover strong, .device[aria-expanded="true"] strong { text-decoration-color: var(--ink); }
+.device span { color: var(--muted); font-variant-numeric: tabular-nums; margin-top: .15rem; }
+.stage svg { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.led { fill: var(--bg); transition: fill .25s, stroke .25s; }
+
+/* Wires meet the drawings at half their height. */
+.wire { position: relative; height: calc(var(--size) * 110 / 160); }
+.wire::before {
+  content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px);
+}
+.wire span, .wire b { position: absolute; left: 0; right: 0; text-align: center; color: var(--muted); font-weight: 400; transition: color .25s; }
+.wire span { top: calc(50% + 1.4rem); }
+.wire b { bottom: calc(50% + 1.4rem); }
+.packet { position: absolute; top: 50%; left: 0; width: 36px; margin: -13px 0 0 -18px; opacity: 0; }
+.packet svg { fill: var(--bg); }
+
+/* Waking up.
+   0 to 3: Ark is asleep. The light pulses slowly, like a suspended laptop. */
+.ark svg { transition: opacity .6s; }
+
+.waking:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .ark svg { opacity: .5; }
+.waking:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .ark .led { animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 50% { fill: var(--ink); } }
+
+/* 1: the message waits at ntfy.sh until Spark polls, 7 s later. */
+.waking[data-step="1"] .command .packet { animation: relay 7s 5.2s both; }
+.waking[data-step="1"] .command :is(span, b), .waking[data-step="3"] .magic span { color: var(--ink); }
+@keyframes relay {
+  0% { left: 0; opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  3% { opacity: 1; }
+  18%, 82% { left: 50%; opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  97% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+/* 3: three bursts at their real times, 0, 3 and 10 s. */
+.waking[data-step="3"] .magic .packet { animation: travel 1.5s var(--d) cubic-bezier(.45, 0, .3, 1) both; }
+@keyframes travel {
+  0% { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { left: 100%; opacity: 0; }
+}
+.prompt { opacity: .35; }
+.waking[data-step="1"] .prompt { opacity: 1; animation: cursor 1s steps(1) 3; }
+@keyframes cursor { 50% { opacity: .35; } }
+
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+.spark .led { fill: var(--on); stroke: var(--on); }
+
+/* 4: waking, 5: on. */
+.waking[data-step="4"] .ark .led { animation: blink .5s steps(2, jump-none) 6; fill: var(--on); stroke: var(--on); }
+@keyframes blink { from { fill: var(--bg); } to { fill: var(--on); } }
+.waking[data-step="5"] .ark .led { fill: var(--on); stroke: var(--on); }
+.port { transition: fill .25s; }
+.waking:is([data-step="4"], [data-step="5"]) .port { fill: var(--on); }
+
+/* Falling asleep. Ark stands in the middle: holds come from the laptop, and
+   Spark is the way back.
+   0: three holds, 5 min apart at 2.5 min/s, then the lid closes. */
+.lid { transform-box: fill-box; transform-origin: bottom; transform: scaleY(.05); transition: transform .5s var(--ease); }
+.falling :is(.lid, .lid + path) { vector-effect: non-scaling-stroke; }
+.falling .laptop .prompt { opacity: 0; }
+.falling[data-step="0"] .lid { animation: shut .5s 6.2s var(--ease) both; }
+.falling[data-step="0"] .laptop .prompt { animation: vanish .1s 6.2s both; }
+@keyframes shut { from { transform: none; } }
+@keyframes vanish { from { opacity: 1; } to { opacity: 0; } }
+.falling[data-step="0"] .hold .packet { animation: travel 1.2s var(--d) cubic-bezier(.45, 0, .3, 1) both; }
+.falling[data-step="0"] .hold span, .falling[data-step="5"] .magic span { color: var(--ink); }
+.falling .ark :is(.led, .port) { fill: var(--on); }
+.falling .ark .led { stroke: var(--on); }
+/* 5: suspended. The network port stays lit. */
+.falling[data-step="5"] .ark svg { opacity: .5; }
+.falling[data-step="5"] .ark .led { fill: var(--bg); stroke: var(--ink); animation: breathe 3s ease-in-out infinite; }
+
+/* Midnight backup. Ark stands in the middle: Drive on the left, Powerstation
+   on the right. In step 4 one second is one and a quarter minutes. */
+.midnight .ark :is(.led, .port), .midnight .tower .led { fill: var(--on); }
+.midnight :is(.ark, .tower) .led { stroke: var(--on); }
+.midnight[data-step="0"] .ark .led { animation: blink .5s steps(2, jump-none) 6; }
+.midnight .drive .led { fill: var(--on); stroke: var(--on); }
+.midnight:is([data-step="0"], [data-step="1"], [data-step="2"]) .drive .led { fill: var(--bg); stroke: var(--ink); }
+.midnight[data-step="3"] .drive .led { animation: lamp .2s 8s both; }
+.midnight[data-step="3"] .upload .packet { animation: travel 1.5s var(--d) cubic-bezier(.45, 0, .3, 1) reverse both; }
+.midnight[data-step="4"] .bolt, .midnight[data-step="5"] .doc { animation: travel 1.2s var(--d) cubic-bezier(.45, 0, .3, 1) both; }
+.midnight[data-step="3"] .upload span, .midnight[data-step="4"] .pull b, .midnight[data-step="5"] .pull span { color: var(--ink); }
+.midnight:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .tower svg { opacity: .5; }
+.midnight:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .tower .led { fill: var(--bg); stroke: var(--ink); }
+.midnight[data-step="4"] .tower svg { animation: lit .4s 10s both; }
+.midnight[data-step="4"] .tower .led { animation: lamp .2s 10s both; }
+@keyframes lit { from { opacity: .5; } }
+@keyframes lamp { from { fill: var(--bg); stroke: var(--ink); } }
+
+/* Incidents. Each step is about one machine; the other two are dimmed. Its light
+   is amber until the moment of the fix (--fix), then green. */
+.incidents .device svg { opacity: .4; }
+.incidents .status { white-space: nowrap; }
+.incidents:is([data-step="0"], [data-step="1"]) .ark svg,
+.incidents:is([data-step="2"], [data-step="4"]) .spark svg,
+.incidents[data-step="3"] .atlas svg { opacity: 1; }
+.incidents .device .led { fill: var(--bg); stroke: var(--ink); }
+.incidents:is([data-step="0"], [data-step="1"]) .ark .led,
+.incidents:is([data-step="2"], [data-step="4"]) .spark .led,
+.incidents[data-step="3"] .atlas .led { fill: var(--on); stroke: var(--on); animation: fixed .3s var(--fix) both; }
+.incidents[data-step="0"] { --fix: 5.4s; }
+.incidents[data-step="1"] { --fix: 8s; }
+.incidents:is([data-step="2"], [data-step="4"]) { --fix: 7.4s; }
+/* Atlas was fixed when it switched itself off: its light goes out. */
+.incidents[data-step="3"] { --fix: 8s; }
+.incidents[data-step="3"] .atlas .led { fill: var(--bg); stroke: var(--ink); }
+.incidents[data-step="2"] .magic .packet { animation: travel 1.5s var(--d) cubic-bezier(.45, 0, .3, 1) both; }
+.incidents[data-step="2"] .magic span { color: var(--ink); }
+@keyframes fixed { from { fill: var(--warn); stroke: var(--warn); } }
+
+/* Results. The machines a result is about are lit. Amber: Atlas's open fault. */
+.results .status { white-space: nowrap; }
+.results .device svg { opacity: .4; }
+.results .device .led { fill: var(--bg); stroke: var(--ink); }
+.results:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .ark svg,
+.results:is([data-step="2"], [data-step="4"]) .spark svg,
+.results:is([data-step="1"], [data-step="2"], [data-step="4"], [data-step="5"]) .atlas svg { opacity: 1; }
+.results:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .ark .led,
+.results:is([data-step="2"], [data-step="4"]) .spark .led,
+.results:is([data-step="1"], [data-step="2"], [data-step="4"]) .atlas .led { fill: var(--on); stroke: var(--on); }
+.results[data-step="5"] .atlas .led { fill: var(--warn); stroke: var(--warn); }
+.results[data-step="2"] .magic .packet { animation: travel 1.5s var(--d) cubic-bezier(.45, 0, .3, 1) both; }
+.results[data-step="2"] .to-ark .packet { animation-direction: reverse; }
+.results[data-step="2"] .magic span { color: var(--ink); }
+
+/* Case study: the whole system. Three computers sleep on the right, Spark stays on.
+   1: they fall asleep. 2: a command wakes them, each after its own time.
+   3 to 5: the machines the step is about are lit. */
+.overview header .facts { margin-top: .5rem; }
+.overview .stage { --size: clamp(5.6rem, 12.5vw, 11rem); grid-template-columns: var(--size) 1fr var(--size) 1fr repeat(3, var(--size)); }
+.overview .status { white-space: nowrap; }
+.overview .device strong { font-size: 1.15rem; }
+.overview .lid { transform: none; }
+.overview .laptop .prompt { opacity: 1; }
+.overview .explain .tab { margin-top: 1.4rem; }
+.overview :is(.ark, .atlas, .tower) svg { opacity: .4; }
+.overview:is([data-step="2"], [data-step="5"]) :is(.ark, .atlas, .tower) svg,
+.overview[data-step="3"] :is(.ark, .tower) svg,
+.overview[data-step="4"] :is(.ark, .atlas) svg { opacity: 1; }
+.overview:is([data-step="2"], [data-step="5"]) :is(.ark, .atlas, .tower) .led,
+.overview[data-step="3"] :is(.ark, .tower) .led,
+.overview[data-step="4"] :is(.ark, .atlas) .led { fill: var(--on); stroke: var(--on); }
+.overview[data-step="0"] .ark .led { animation: breathe 3s ease-in-out infinite; }
+.overview[data-step="1"] :is(.ark, .atlas, .tower) { --at: 4.6s; }
+.overview[data-step="1"] .atlas { --at: 5.2s; }
+.overview[data-step="1"] .tower { --at: 5.8s; }
+.overview[data-step="1"] :is(.ark, .atlas, .tower) svg { animation: dim .5s var(--at) both; }
+.overview[data-step="1"] :is(.ark, .atlas, .tower) .led { animation: unlit .3s var(--at) both; }
+@keyframes dim { from { opacity: 1; } }
+@keyframes unlit { from { fill: var(--on); stroke: var(--on); } }
+.overview[data-step="2"] .ark { --at: 4.6s; }
+.overview[data-step="2"] .tower { --at: 7.9s; }
+.overview[data-step="2"] .atlas { --at: 8.3s; }
+.overview[data-step="2"] :is(.ark, .atlas, .tower) svg { animation: rise .4s var(--at) both; }
+.overview[data-step="2"] :is(.ark, .atlas, .tower) .led { animation: lamp .2s var(--at) both; }
+@keyframes rise { from { opacity: .4; } }
+.overview:is([data-step="1"], [data-step="2"]) :is(.ark, .atlas, .tower) .status { animation: said .3s var(--at) both; }
+@keyframes said { from { opacity: 0; } }
+.overview[data-step="2"] .packet { animation: travel 1.5s var(--d) cubic-bezier(.45, 0, .3, 1) both; }
+.overview[data-step="2"] .wire span { color: var(--ink); }
+
+/* AI agents. Agents on the left, the vault in the middle, Forgejo on the right.
+   The parts a step is about are lit. */
+.agents header .facts { margin-top: .25rem; }
+.agents .stage { --size: clamp(5.2rem, 12.5vw, 11rem); }
+.agents .status { white-space: nowrap; }
+.agents .device svg { opacity: .4; }
+.agents .agent svg,
+.agents:is([data-step="0"], [data-step="1"]) .vault svg,
+.agents:is([data-step="0"], [data-step="3"], [data-step="4"], [data-step="5"]) .forge svg { opacity: 1; }
+.agents .agent .led { fill: var(--on); stroke: var(--on); }
+.agents[data-step="1"] .notes .packet { animation: travel 1.5s var(--d) cubic-bezier(.45, 0, .3, 1) reverse both; }
+.agents[data-step="3"] .commits .packet { animation: travel 1.5s 3.6s cubic-bezier(.45, 0, .3, 1) both; }
+.agents[data-step="1"] .notes span, .agents[data-step="3"] .commits span { color: var(--ink); }
+
+/* Steps. The bar above each name fills while its text is being read. */
+.controls { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; }
+.scene .toggle { width: 6rem; border: 1px solid var(--line); font-weight: 600; }
+.scene .toggle:hover { background: var(--raised); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; }
+.incidents .steps { grid-template-columns: repeat(5, 1fr); }
+.scene .steps button {
+  position: relative; width: 100%; height: 100%; min-height: 2.75rem; padding: .8rem 0 .3rem;
+  display: flex; align-items: start; font-size: 1rem; line-height: 1.35; text-align: left;
+  color: var(--muted); transition: color .15s, transform .15s var(--ease);
+}
+.steps button::before, .steps button::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 2px; background: var(--line); transition: background-color .15s; }
+.steps button::after { background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.scene .steps button:hover { color: var(--ink); }
+.steps button:hover::before { background: var(--muted); }
+.steps button:active { transform: scale(.96); }
+.scene .steps button[aria-current] { color: var(--ink); font-weight: 600; }
+
+/* Panels share one cell, so the page never changes height between steps. */
+.panels { display: grid; }
+.panel { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+@media (scripting: enabled) {
+  .panel { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+  .panel.open { visibility: visible; opacity: 1; transition: opacity .35s; }
+}
+@media (scripting: none) { .panels { gap: 4rem; } .controls { display: none; } }
+.explain h2 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 .8rem; }
+.explain p { max-width: 34rem; line-height: 1.6; }
+.explain p + p { margin-top: .8rem; }
+.scene code { white-space: nowrap; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
+
+/* Close-ups: one drawing per step, same lines as the machines. All scenes use
+   the same shapes: .track is time, .span and .bar a duration, .mark a moment or
+   the result of a check, .route a message, a box a program or machine.
+   Green passed or powered, amber failed, white held awake, grey idle. No icons. */
+.close { width: 100%; height: auto; display: block; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.close text { fill: var(--ink); stroke: none; font-size: 18px; font-variant-numeric: tabular-nums; }
+.close .dim { fill: var(--muted); }
+.close .warn { fill: var(--warn); }
+.close .mid { text-anchor: middle; }
+.close .end { text-anchor: end; }
+.close .huge { font-size: 76px; font-weight: 600; }
+.track { stroke: var(--line); }
+.open .in { animation: appear .4s var(--d) ease-out both; }
+@keyframes appear { from { opacity: 0; } }
+
+/* Something that moves: --x and --y say where it comes from. */
+.open .move { animation: move var(--t, 1.4s) var(--d) var(--ease) both; }
+@keyframes move { from { transform: translate(var(--x, 0), var(--y, 0)); } }
+
+/* Each block is one byte (packet) or one piece of a file (snapshot). */
+.bytes { stroke: #6b6b6b; stroke-width: 18; stroke-linecap: butt; stroke-dasharray: 18 7; }
+.bytes.ff { stroke: var(--ink); }
+.bytes.sig { stroke: var(--on); }
+.run { stroke: var(--on); stroke-width: 4; stroke-dasharray: 1; }
+.open .run { animation: draw 3s linear both; }
+.head { transform: translateX(348px); }
+.open .head { animation: head 8s linear both; }
+@keyframes head { from { transform: none; } }
+
+/* Falling asleep close-ups. */
+.span { stroke-width: 14; stroke-linecap: butt; stroke-dasharray: 1; }
+.open .span { animation: draw var(--t, 6s) var(--d) linear both; }
+.cursor { transform: translateX(400px); }
+.open .cursor { animation: head 10s 1.2s linear both; }
+
+/* Midnight backup close-ups. */
+.gone { opacity: 0; }
+.open .gone { animation: vanish .3s var(--d) both; }
+/* A new block goes from Ark's row to Drive's and waits inside the Encrypted box. */
+.open .sent { animation: sent 4s 1s var(--ease) both; }
+@keyframes sent { from { transform: translateY(-144px); } 40%, 60% { transform: translateY(-72px); } }
+.midnight .open .span { animation-duration: 4s; }
+.midnight .open .cursor { animation-duration: 8s; animation-delay: .6s; }
+
+/* Shared shapes. */
+.disc { fill: var(--bg); }
+.mark { stroke-width: 4; }
+.bad { stroke: var(--warn); }
+.good { stroke: var(--on); }
+.up { stroke: var(--muted); }
+.old-hold { stroke: var(--warn); }
+.bar { stroke-width: 14; stroke-linecap: butt; }
+.used { stroke: #6b6b6b; }
+/* A bar with marks on it, so the marks stay visible. */
+.tint { opacity: .45; stroke-dasharray: 1; }
+.old { stroke: var(--warn); stroke-width: 3; stroke-dasharray: 1; }
+.open :is(.old, .tint) { animation: draw-line var(--t, 8s) linear both; }
+.route { stroke-width: 3; stroke-dasharray: 1; }
+.open .route { animation: draw-line var(--t, 1.4s) var(--d) linear both; }
+@keyframes draw-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.incidents .open .span { animation-duration: 1.2s; }
+.incidents .open .old-hold { animation-duration: 4s; }
+.incidents .open .run { animation-duration: 8s; }
+
+.scene.paused:not(.incidents) .ark .led { animation-play-state: paused; }
+
+/* Short laptop screens: the whole step fits without scrolling. */
+@media (min-width: 48.01rem) and (max-height: 54rem) {
+  .scene { gap: .9rem; padding-block: .6rem 0; }
+  .scene header { gap: .4rem; }
+  .deck footer { padding-block: .5rem .8rem; }
+}
+/* Tablets: the seven tabs stay on one line. */
+@media (min-width: 48.01rem) and (max-width: 56rem) {
+  .scene .links { --pad: .45rem; gap: 0; font-size: .95rem; }
+}
+@media (max-width: 48rem) {
+  .scene { justify-content: start; gap: 1.5rem; }
+  .scene header { flex-direction: column-reverse; gap: 1rem; }
+  .scene .links { display: grid; grid-template-columns: 1fr 1fr; }
+  .scene .links .tab:first-child { grid-column: 1 / -1; margin: 0; }
+  .agents .links .tab:first-child { grid-column: auto; }
+  .packet { width: 22px; margin: -8px 0 0 -11px; }
+  .device strong { font-size: 1.05rem; }
+  .midnight .device strong { font-size: .9rem; } /* Powerstation is a long name */
+  .device span { font-size: .9rem; }
+  .wire span, .wire b { display: none; }
+  .controls { gap: 1rem; }
+  .steps { gap: .3rem; }
+  /* The open panel's heading names the step; the bars stay tappable. */
+  .steps span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .steps button::before, .steps button::after { top: calc(50% - 2px); }
+  .panel { grid-template-columns: 1fr; gap: 1.5rem; align-content: start; }
+  .panel.about .explain { order: -1; }
+  .panel.about .rows { gap: .5rem; }
+  .panel.about .rows code { white-space: normal; }
+  .panel.about .rows div { grid-template-columns: 8.5rem minmax(0, 1fr); gap: .75rem; }
+  /* Laptop and Spark above, the three computers below. */
+  .overview .stage { --size: calc((100vw - 3rem) / 3); grid-template-columns: repeat(3, var(--size)); row-gap: 1.2rem; }
+  .overview .stage .magic { display: none; }
+  .overview .device > svg { width: 78%; }
+  .overview .wire { height: calc(var(--size) * .78 * 110 / 160); }
+  .overview .device strong { font-size: 1rem; }
+}

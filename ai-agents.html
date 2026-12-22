@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A home lab run with AI agents - Pablo Tamayo</title>
+<meta name="description" content="How Claude and Codex work on a home lab: shared notes in Obsidian, private Git on Forgejo, approvals and commit checks. Pablo Tamayo.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/site.css?v=4f340ac1">
+<link rel="stylesheet" href="assets/scene.css?v=e6a8387b">
+<script src="assets/scene.js?v=6117885e" defer></script>
+</head>
+<body class="deck">
+<main class="scene agents" data-step="5" data-count-step="4" data-count-to="973" data-count-ms="3000">
+  <header>
+    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="ai-agents.html" aria-current="page">AI agents</a></nav>
+    <div>
+      <h1>A home lab run with AI agents</h1>
+      <p class="facts">Claude, Codex, Obsidian, Forgejo, Syncthing, Git hooks</p>
+    </div>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="device agent" aria-controls="about-agents" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <path d="M52 26v-8a6 6 0 0 1 6-6h78a6 6 0 0 1 6 6v50a6 6 0 0 1-6 6h-8"/>
+        <rect x="18" y="26" width="110" height="68" rx="6"/>
+        <path d="M18 42h110M32 56l8 7-8 7M50 72h18"/>
+        <circle class="led" cx="116" cy="34" r="3"/>
+      </svg>
+      <strong>Agents</strong><span class="status" data-steps="Checking|Reading|Asking|Committing|892 by agents|Reviewing">Reviewing</span>
+    </button>
+    <div class="wire notes"><i class="packet" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 14h18M9 19h10"/></svg></i><i class="packet" style="--d:1.8s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 14h18M9 19h10"/></svg></i><i class="packet" style="--d:3s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 14h18M9 19h10"/></svg></i><span>Notes</span></div>
+    <button type="button" class="device vault" aria-controls="about-vault" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <path d="M60 20v-8h66v74h-8"/>
+        <path d="M34 20h66l18 18v60H34z"/>
+        <path d="M100 20v18h18M48 52h56M48 66h56M48 80h34"/>
+      </svg>
+      <strong>Vault</strong><span>Obsidian</span>
+    </button>
+    <div class="wire commits"><i class="packet" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><circle cx="18" cy="13" r="4"/><path d="M7 13h7M22 13h7"/></svg></i><span>Commits</span></div>
+    <button type="button" class="device forge" aria-controls="about-forgejo" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <path d="M56 28v54M56 72c0-22 48-12 48-32"/>
+        <circle class="disc" cx="56" cy="20" r="8"/><circle class="disc" cx="56" cy="90" r="8"/><circle class="disc" cx="104" cy="32" r="8"/>
+      </svg>
+      <strong>Forgejo</strong><span>Private Git</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="tab toggle">Pause</button>
+    <ol class="steps">
+      <li><button type="button"><span>Up to date first</span></button></li>
+      <li><button type="button"><span>Shared notes</span></button></li>
+      <li><button type="button"><span>Who decides</span></button></li>
+      <li><button type="button"><span>Commit checks</span></button></li>
+      <li><button type="button"><span>Signed work</span></button></li>
+      <li><button type="button"><span>Second look</span></button></li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark track" d="M22 8v20"/><path class="mark good in" style="--d:0.6s" d="M22 8v20"/>
+        <text x="40" y="24">Main server</text><text x="460" y="24" class="end in" style="--d:0.6s">awake</text>
+        <path class="mark track" d="M22 46v20"/><path class="mark good in" style="--d:1.6s" d="M22 46v20"/>
+        <text x="40" y="62">File sync</text><text x="460" y="62" class="end in" style="--d:1.6s">up to date</text>
+        <path class="mark track" d="M22 84v20"/><path class="mark good in" style="--d:2.6s" d="M22 84v20"/>
+        <text x="40" y="100">Git</text><text x="460" y="100" class="end in" style="--d:2.6s">fetched</text>
+        <path class="mark track" d="M22 122v20"/><path class="mark good in" style="--d:3.6s" d="M22 122v20"/>
+        <text x="40" y="138">Edit conflicts</text><text x="460" y="138" class="end in" style="--d:3.6s">none</text>
+        <text x="14" y="250" class="huge in" style="--d:4.6s">Ready</text>
+      </svg>
+      <div class="explain">
+        <h2>Up to date first</h2>
+        <p>Before an agent reads or changes anything, one command wakes the main server, waits for file sync, fetches every Git repository and looks for conflicting edits. If something is wrong, the agent stops.</p>
+        <p>This began with a mistake. On 27 October 2026 the server was asleep, so an agent planned from notes that were a day old and rebuilt a fix that was already in use.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="34" class="dim">One session</text>
+        <path class="track" d="M20 130h440"/>
+        <path class="span" pathLength="1" style="--t:3.4s;--d:2.4s" d="M150 130h180"/>
+        <text x="240" y="164" class="mid in" style="--d:2.4s">Work</text>
+        <path class="mark in" style="--d:.6s" d="M30 116v28"/><path class="mark in" style="--d:1.2s" d="M80 116v28"/><path class="mark in" style="--d:1.8s" d="M130 116v28"/>
+        <text x="20" y="94" class="in" style="--d:.6s">Read</text>
+        <text x="20" y="196" class="dim in" style="--d:.6s">Rules</text>
+        <text x="20" y="222" class="dim in" style="--d:1.2s">Task board</text>
+        <text x="20" y="248" class="dim in" style="--d:1.8s">Device note</text>
+        <path class="mark good in" style="--d:6s" d="M350 116v28"/><path class="mark good in" style="--d:6.6s" d="M400 116v28"/><path class="mark good in" style="--d:7.2s" d="M450 116v28"/>
+        <text x="460" y="94" class="end in" style="--d:6s">Write</text>
+        <text x="460" y="196" class="dim end in" style="--d:6s">Device note</text>
+        <text x="460" y="222" class="dim end in" style="--d:6.6s">Task board</text>
+        <text x="460" y="248" class="dim end in" style="--d:7.2s">Session log</text>
+      </svg>
+      <div class="explain">
+        <h2>Shared notes</h2>
+        <p>An agent does not remember the previous conversation. The vault is its memory: plain text notes that I open in Obsidian and the agents read as files. Every session starts with the rules, the task board and the note of the machine it is about.</p>
+        <p>It ends by writing back. Each fact has one note that owns it, and each session leaves its own log, so Codex can continue where Claude stopped.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark track" d="M22 8v20"/><path class="mark good in" style="--d:0.6s" d="M22 8v20"/>
+        <text x="40" y="24">Edit, test, commit</text><text x="460" y="24" class="end in" style="--d:0.6s">Agent</text>
+        <path class="mark track" d="M22 46v20"/><path class="mark good in" style="--d:1.2s" d="M22 46v20"/>
+        <text x="40" y="62">Tested dashboard release</text><text x="460" y="62" class="end in" style="--d:1.2s">Agent</text>
+        <path class="track" d="M20 88h440"/>
+        <path class="mark track" d="M22 110v20"/><path class="mark in" style="--d:2.4s" d="M22 110v20"/>
+        <text x="40" y="126">Server settings</text><text x="460" y="126" class="end in" style="--d:2.4s">I approve</text>
+        <path class="mark track" d="M22 148v20"/><path class="mark in" style="--d:3s" d="M22 148v20"/>
+        <text x="40" y="164">New permissions</text><text x="460" y="164" class="end in" style="--d:3s">I approve</text>
+        <path class="mark track" d="M22 186v20"/><path class="mark in" style="--d:3.6s" d="M22 186v20"/>
+        <text x="40" y="202">Firmware</text><text x="460" y="202" class="end in" style="--d:3.6s">I approve</text>
+        <path class="mark track" d="M22 224v20"/><path class="mark in" style="--d:4.2s" d="M22 224v20"/>
+        <text x="40" y="240">Publishing</text><text x="460" y="240" class="end in" style="--d:4.2s">I approve</text>
+      </svg>
+      <div class="explain">
+        <h2>Who decides</h2>
+        <p>I choose the work and set the rules. Agents edit, test and commit without asking, because Git can take every one of those steps back.</p>
+        <p>A dashboard release also goes out by itself once its tests pass, and the previous version returns if the new one does not answer. Settings, permissions, firmware and anything public wait for my yes.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="140" y="34" class="mid">Secrets</text><text x="260" y="34" class="mid">Syntax</text><text x="380" y="34" class="mid">Agent name</text>
+        <path class="track" d="M140 50v170M260 50v170M380 50v170"/>
+        <text x="20" y="84" class="dim">Signed</text>
+        <path class="route good" pathLength="1" style="--t:3s;--d:.6s" d="M20 106h440"/>
+        <path class="mark good in" style="--d:1.4s" d="M140 92v28"/><path class="mark good in" style="--d:2.2s" d="M260 92v28"/><path class="mark good in" style="--d:3s" d="M380 92v28"/>
+        <text x="460" y="84" class="end in" style="--d:3.6s">Saved</text>
+        <text x="20" y="164" class="dim">Not signed</text>
+        <path class="route" pathLength="1" style="--t:2.4s;--d:4.4s" d="M20 186h360"/>
+        <path class="mark good in" style="--d:5.2s" d="M140 172v28"/><path class="mark good in" style="--d:6s" d="M260 172v28"/><path class="mark bad in" style="--d:6.8s" d="M380 172v28"/>
+        <text x="460" y="250" class="warn end in" style="--d:6.8s">Refused, nothing saved</text>
+      </svg>
+      <div class="explain">
+        <h2>Commit checks</h2>
+        <p>Git runs three checks before it saves a commit. It searches for passwords and keys, checks that scripts can be read by their language, and looks for the line that names the agent.</p>
+        <p>The third check came later. On 16 November 2026 one commit went in without a name, although the written rule was a day old. A written rule can be missed; a refused commit cannot.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="70" class="huge count">973</text><text x="460" y="70" class="dim end">commits</text>
+        <text x="20" y="122">Claude</text>
+        <path class="track bar" d="M160 116h240"/><path class="span" pathLength="1" style="--t:2s;--d:0.4s" d="M160 116h240"/>
+        <text x="460" y="122" class="end">751</text>
+        <text x="20" y="164">Codex</text>
+        <path class="track bar" d="M160 158h240"/><path class="span" pathLength="1" style="--t:2s;--d:0.9s" d="M160 158h45"/>
+        <text x="460" y="164" class="end">141</text>
+        <text x="20" y="206">Before the rule</text>
+        <path class="track bar" d="M160 200h240"/><path class="span used" pathLength="1" style="--t:2s;--d:1.4s" d="M160 200h26"/>
+        <text x="460" y="206" class="end">80</text>
+        <text x="20" y="248">Me</text>
+        <path class="track bar" d="M160 242h240"/><path class="span" pathLength="1" style="--t:2s;--d:1.9s" d="M160 242h2"/>
+        <text x="460" y="248" class="end">1</text>
+      </svg>
+      <div class="explain">
+        <h2>Signed work</h2>
+        <p>Agents write most of the code and notes, and the history says so. Since 15 November 2026 every commit names who made it. These are all commits in the notes, server settings and dashboard repositories up to 22 December 2026.</p>
+        <p>My part is different: what to build, what may run, and whether the result is right on my own screen. This website was made the same way.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="28">Before</text>
+        <path class="track" d="M150 56h310M150 92h310"/>
+        <text x="20" y="62" class="dim">Backup</text><path class="span" pathLength="1" style="--t:3s;--d:.4s" d="M160 56h200"/>
+        <text x="20" y="98" class="dim">New world</text><path class="span bad" pathLength="1" style="--t:1.2s;--d:1.9s" d="M260 92h80"/>
+        <text x="460" y="126" class="warn end in" style="--d:1.9s">Files change during backup</text>
+        <text x="20" y="170">After</text>
+        <path class="track" d="M150 198h310M340 234h120"/>
+        <text x="20" y="204" class="dim">Backup</text><path class="span" pathLength="1" style="--t:3s;--d:4.4s" d="M160 198h200"/>
+        <text x="20" y="240" class="dim">New world</text><path class="span good" pathLength="1" style="--t:1.2s;--d:7.4s" d="M360 234h80"/>
+        <text x="260" y="240" class="dim in" style="--d:5.9s">Waits</text>
+      </svg>
+      <div class="explain">
+        <h2>Second look</h2>
+        <p>One agent reviews the other’s work. On 9 December 2026 Claude checked fixes that Codex had written, and found the same kinds of mistake in scripts by both.</p>
+        <p>One example: a Minecraft world could be replaced while its backup was running. Now both wait for the same lock. The eight repeated mistakes became a list that every agent checks before it commits.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-agents">
+      <dl class="rows">
+        <div><dt>Claude</dt><dd>751 commits, 106 session logs</dd></div>
+        <div><dt>Codex</dt><dd>141 commits, 88 session logs</dd></div>
+        <div><dt>Rules</dt><dd>One file, read by both</dd></div>
+        <div><dt>First step</dt><dd>Up-to-date check</dd></div>
+        <div><dt>Last step</dt><dd>Session log</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Agents</h2>
+        <p>Claude Code and Codex work in the terminal with the same files, commands and tests that I use. Both read the same rules, so I can change agent between two sessions.</p>
+        <p>What they learn from a mistake goes into those rules, not into one conversation.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-vault">
+      <dl class="rows">
+        <div><dt>App</dt><dd>Obsidian</dd></div>
+        <div><dt>Format</dt><dd>Markdown</dd></div>
+        <div><dt>Session logs</dt><dd>219</dd></div>
+        <div><dt>Copies</dt><dd>Syncthing, between my computers</dd></div>
+        <div><dt>History</dt><dd>Git</dd></div>
+        <div><dt>Check</dt><dd>Links and structure, by script</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Vault</h2>
+        <p>The vault holds the rules, the task board, one note per machine and one log per session. It is plain text, so it needs no special connection to an agent.</p>
+        <p>The facts on this website come from it too. When a note changes, the page that repeats the fact has to change in the same session.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-forgejo">
+      <dl class="rows">
+        <div><dt>Server</dt><dd>Ark</dd></div>
+        <div><dt>Access</dt><dd>Private network, sign-in</dd></div>
+        <div><dt>Commits</dt><dd>973 in three repositories</dd></div>
+        <div><dt>Backup</dt><dd>Every night</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Forgejo</h2>
+        <p>Forgejo is a Git server that I run myself. It keeps every version of the notes, settings and code, with the reason for each change.</p>
+        <p>Syncthing copies files between computers but would also copy a mistake. Git can go back, and it shows who changed what.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Pablo Tamayo</footer>
+</body>
+</html>

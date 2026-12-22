@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servers that sleep and wake on demand - Pablo Tamayo</title>
+<meta name="description" content="Idle shutdown and remote wake for a home lab. Pablo Tamayo.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/site.css?v=4f340ac1">
+<link rel="stylesheet" href="assets/scene.css?v=e6a8387b">
+<script src="assets/scene.js?v=6117885e" defer></script>
+</head>
+<body class="deck">
+<main class="scene overview" data-step="5" data-count-step="5" data-count-to="81" data-count-ms="4000">
+  <header>
+    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="sleep-wake.html" aria-current="page">Case study</a><a class="tab" href="falling-asleep.html">Falling asleep</a><a class="tab" href="waking-up.html">Waking up</a><a class="tab" href="midnight-backup.html">Midnight backup</a><a class="tab" href="incidents.html">Incidents</a><a class="tab" href="results.html">Results</a></nav>
+    <div>
+      <h1>Servers that sleep and wake on demand</h1>
+      <p class="facts">Linux, Proxmox, Python, MicroPython, ESP32, Wake-on-LAN</p>
+    </div>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="device laptop" aria-controls="about-laptop" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+          <rect class="lid" x="32" y="12" width="96" height="72" rx="6"/>
+          <path d="M18 88h124l-8 10H26z"/>
+          <path class="prompt" d="M46 34l8 7-8 7M62 49h14"/>
+        </svg>
+      <strong>Laptop</strong><span>Client</span>
+    </button>
+    <div class="wire command"><i class="packet" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M10 7l6 6-6 6M19 19h8"/></svg></i><span>Signed command</span></div>
+    <button type="button" class="device spark" aria-controls="about-spark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+          <rect x="30" y="26" width="100" height="58" rx="5"/>
+          <path d="M42 26v-9M55 26v-9M68 26v-9M81 26v-9M94 26v-9M107 26v-9M42 84v9M55 84v9M68 84v9M81 84v9M94 84v9M107 84v9"/>
+          <rect x="42" y="38" width="38" height="34" rx="2"/>
+          <path d="M96 38h22v7H96v7h22v7H96"/>
+          <circle class="led" cx="118" cy="73" r="4"/>
+        </svg>
+      <strong>Spark</strong><span class="status" data-steps="Always on|Always on|Always on|Always on|2 faults fixed|15 of 15">15 of 15</span>
+    </button>
+    <div class="wire magic"><i class="packet" style="--d:2.2s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i><span>Wake-on-LAN</span></div>
+    <button type="button" class="device ark" aria-controls="about-ark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+          <rect x="14" y="52" width="132" height="24" rx="5"/>
+          <path d="M14 62h132M28 76v7M132 76v7"/>
+          <path class="port" d="M24 66h12v6H24z"/>
+          <circle class="led" cx="130" cy="69" r="4"/>
+        </svg>
+      <strong>Ark</strong><span class="status" data-steps="Asleep|Suspended|9 s|First copy|2 faults fixed|#% asleep">81% asleep</span>
+    </button>
+    <button type="button" class="device atlas" aria-controls="about-atlas" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+          <rect x="32" y="12" width="96" height="66" rx="6"/>
+          <path d="M18 88h124l-8 10H26z"/>
+          <rect x="46" y="28" width="30" height="34" rx="3"/><rect x="84" y="28" width="30" height="34" rx="3"/>
+          <circle class="led" cx="80" cy="93" r="3"/>
+        </svg>
+      <strong>Atlas</strong><span class="status" data-steps="Off|Off|46 s|Off|1 fault fixed|8 of 8">8 of 8</span>
+    </button>
+    <button type="button" class="device tower" aria-controls="about-powerstation" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+          <rect x="50" y="10" width="60" height="88" rx="5"/>
+          <circle cx="80" cy="42" r="17"/><circle cx="80" cy="42" r="4"/>
+          <path d="M62 74h36M62 82h20"/>
+          <circle class="led" cx="97" cy="87" r="4"/>
+        </svg>
+      <strong>Powerstation</strong><span class="status" data-steps="Off|Off|42 s|Third copy|Off|Off">Off</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="tab toggle">Pause</button>
+    <ol class="steps">
+      <li><button type="button"><span>The idea</span></button></li>
+      <li><button type="button"><span>Falling asleep</span></button></li>
+      <li><button type="button"><span>Waking up</span></button></li>
+      <li><button type="button"><span>Midnight backup</span></button></li>
+      <li><button type="button"><span>Incidents</span></button></li>
+      <li><button type="button"><span>Results</span></button></li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge">3.4 h</text>
+        <text x="460" y="56" class="end">Ark awake</text>
+        <text x="460" y="84" class="dim end">20 December 2026</text>
+        <text x="20" y="128" class="dim">Always on</text>
+        <path class="span up" pathLength="1" style="--t:4s;--d:.4s" d="M20 148h440"/>
+        <text x="20" y="190" class="dim">On demand</text>
+        <path class="track" d="M20 210h440"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:0.4s" d="M20.0 210H29.8"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:3.0s" d="M301.3 210H324.3"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:4.1s" d="M425.6 210H455.4"/>
+        <text x="20" y="248" class="dim">00:00</text><text x="240" y="248" class="dim mid">12:00</text><text x="460" y="248" class="dim end">24:00</text>
+      </svg>
+      <div class="explain">
+        <h2>The idea</h2>
+        <p>Three home computers run Git, backups and virtual machines, but for most of the day nobody needs them. So they switch themselves off, and come back when a person or a nightly job does.</p>
+        <p>Only Spark, a small ESP32 board, stays on to wake the others. The drawing shows a real day of Ark, the main server. The system has been in use since October 2026.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="135" y="44" class="mid">In use</text><text x="325" y="44" class="mid in" style="--d:3s">30 min idle</text>
+        <path class="track" d="M20 72h440"/>
+        <path class="span" pathLength="1" style="--t:2.4s;--d:.6s" d="M20 72h230"/>
+        <path class="span up" pathLength="1" style="--t:1.6s;--d:3s" d="M250 72h150"/>
+        <path class="mark in" style="--d:4.6s" d="M400 58v28"/>
+        <text x="250" y="116" class="dim mid in" style="--d:3s">16:06</text><text x="400" y="116" class="dim mid in" style="--d:4.6s">16:36</text>
+        <path class="mark track" d="M22 156v20"/><path class="mark good in" style="--d:4.6s" d="M22 156v20"/><text x="40" y="172">Ark</text><text x="460" y="172" class="end in" style="--d:4.6s">Suspended</text>
+        <path class="mark track" d="M22 192v20"/><path class="mark good in" style="--d:5.2s" d="M22 192v20"/><text x="40" y="208">Atlas</text><text x="460" y="208" class="end in" style="--d:5.2s">Off</text>
+        <path class="mark track" d="M22 228v20"/><path class="mark good in" style="--d:5.8s" d="M22 228v20"/><text x="40" y="244">Powerstation</text><text x="460" y="244" class="end in" style="--d:5.8s">Off</text>
+      </svg>
+      <div class="explain">
+        <h2>Falling asleep</h2>
+        <p>Every minute, a Python script looks for reasons to stay on: open sessions, Git, backups, file sync, virtual machines. After 30 minutes without any, the computer goes to sleep.</p>
+        <p>If a check cannot give an answer, that counts as a reason to stay on.</p>
+        <a class="tab" href="falling-asleep.html">Open Falling asleep</a>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark track" d="M22 8v20"/><path class="mark good in" style="--d:2.1s" d="M22 8v20"/><text x="40" y="24">Signature</text><text x="460" y="24" class="end in" style="--d:2.1s">Checked</text>
+        <text x="20" y="82">Ark, from suspend</text><text x="460" y="82" class="end in" style="--d:4.6s">9 s</text>
+        <path class="track" d="M20 104h440"/><path class="span up" pathLength="1" style="--t:0.9s;--d:3.7s" d="M20 104h79"/><path class="mark good in" style="--d:4.6s" d="M99 90v28"/>
+        <text x="20" y="152">Powerstation, from off</text><text x="460" y="152" class="end in" style="--d:7.9s">42 s</text>
+        <path class="track" d="M20 174h440"/><path class="span up" pathLength="1" style="--t:4.2s;--d:3.7s" d="M20 174h370"/><path class="mark good in" style="--d:7.9s" d="M390 160v28"/>
+        <text x="20" y="222">Atlas, from off</text><text x="460" y="222" class="end in" style="--d:8.3s">46 s</text>
+        <path class="track" d="M20 244h440"/><path class="span up" pathLength="1" style="--t:4.6s;--d:3.7s" d="M20 244h405"/><path class="mark good in" style="--d:8.3s" d="M425 230v28"/>
+      </svg>
+      <div class="explain">
+        <h2>Waking up</h2>
+        <p>The laptop signs a command, and Spark checks the signature before it sends the Wake-on-LAN packet. This works from outside too, and the home router has no open port.</p>
+        <p>Ark is only suspended, so it is back in 9 seconds. The other two start from off.</p>
+        <a class="tab" href="waking-up.html">Open Waking up</a>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge">16 min</text>
+        <text x="460" y="56" class="end">Three copies</text>
+        <text x="460" y="84" class="dim end">21 December 2026</text>
+        <path class="mark track" d="M22 128v20"/><path class="mark good in" style="--d:1s" d="M22 128v20"/><text x="40" y="144">Ark</text><text x="460" y="144" class="end in" style="--d:1s">00:04</text>
+        <path class="mark track" d="M22 174v20"/><path class="mark good in" style="--d:1.8s" d="M22 174v20"/><text x="40" y="190">Google Drive</text><text x="460" y="190" class="end in" style="--d:1.8s">00:05</text>
+        <path class="mark track" d="M22 220v20"/><path class="mark good in" style="--d:4s" d="M22 220v20"/><text x="40" y="236">Powerstation</text><text x="460" y="236" class="end in" style="--d:4s">00:16</text>
+      </svg>
+      <div class="explain">
+        <h2>Midnight backup</h2>
+        <p>At midnight Ark wakes itself with an alarm in its hardware clock. It makes a backup, encrypts it and sends a copy to Google Drive.</p>
+        <p>Then it wakes Powerstation, which fetches the third copy. When the work is done, both go back to sleep.</p>
+        <a class="tab" href="midnight-backup.html">Open Midnight backup</a>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark bad" d="M22 30v20"/><path class="mark good in" style="--d:1.2s" d="M22 30v20"/><text x="40" y="46">Jobs missed</text><text x="460" y="46" class="end in" style="--d:1.2s">Fixed</text>
+        <path class="mark bad" d="M22 76v20"/><path class="mark good in" style="--d:2.3s" d="M22 76v20"/><text x="40" y="92">VPN lost</text><text x="460" y="92" class="end in" style="--d:2.3s">Fixed</text>
+        <path class="mark bad" d="M22 122v20"/><path class="mark good in" style="--d:3.4s" d="M22 122v20"/><text x="40" y="138">Wake refused</text><text x="460" y="138" class="end in" style="--d:3.4s">Fixed</text>
+        <path class="mark bad" d="M22 168v20"/><path class="mark good in" style="--d:4.5s" d="M22 168v20"/><text x="40" y="184">Atlas stayed on</text><text x="460" y="184" class="end in" style="--d:4.5s">Fixed</text>
+        <path class="mark bad" d="M22 214v20"/><path class="mark good in" style="--d:5.6s" d="M22 214v20"/><text x="40" y="230">Wake button blocked</text><text x="460" y="230" class="end in" style="--d:5.6s">Fixed</text>
+      </svg>
+      <div class="explain">
+        <h2>Incidents</h2>
+        <p>Sleeping servers break things that expect a computer to be always on. Nightly jobs did not run, the VPN did not come back, and a clock in Spark ran over after 12 days.</p>
+        <p>Each of the five faults has its cause, its fix and the proof that the fix works.</p>
+        <a class="tab" href="incidents.html">Open Incidents</a>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge"><tspan class="count">81</tspan>%</text>
+        <text x="460" y="56" class="end">Ark asleep</text>
+        <text x="460" y="84" class="dim end">19 to 21 December 2026</text>
+        <path class="mark track" d="M22 128v20"/><path class="mark good in" style="--d:4.4s" d="M22 128v20"/><text x="40" y="144">Wakes, September</text><text x="460" y="144" class="end in" style="--d:4.4s">15 of 15</text>
+        <path class="mark track" d="M22 174v20"/><path class="mark bad in" style="--d:5.2s" d="M22 174v20"/><text x="40" y="190">Wakes, November</text><text x="460" y="190" class="end warn in" style="--d:5.2s">3 failed</text>
+        <path class="mark track" d="M22 220v20"/><text x="40" y="236">Power saved</text><text x="460" y="236" class="end dim in" style="--d:6s">Not measured</text>
+      </svg>
+      <div class="explain">
+        <h2>Results</h2>
+        <p>Every number is a dated measurement from the logs, with the failures included.</p>
+        <p>Power savings are still open. They need a meter at the plug, so the page gives no figure for them.</p>
+        <a class="tab" href="results.html">Open Results</a>
+      </div>
+    </section>
+    <section class="panel about" id="about-laptop">
+      <dl class="rows">
+        <div><dt>Model</dt><dd>Acer Aspire 5</dd></div>
+        <div><dt>Processor</dt><dd>AMD Ryzen 5 3500U</dd></div>
+        <div><dt>Memory</dt><dd>8 GB</dd></div>
+        <div><dt>System</dt><dd>CachyOS Linux</dd></div>
+        <div><dt>Role</dt><dd>Client</dd></div>
+        <div><dt>Wakes</dt><dd>Ark, Atlas, Powerstation</dd></div>
+        <div><dt>Keeps awake</dt><dd>15 min, renewed every 5</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Laptop</h2>
+        <p>The laptop wakes the servers with one command, <code>spark wake</code>. It tries Spark on the home network first. From anywhere else, the command goes through a message relay.</p>
+        <p>While the laptop works with a server, it asks that server to stay on. If the laptop is closed or crashes, the request runs out by itself.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-spark">
+      <dl class="rows">
+        <div><dt>Board</dt><dd>ESP32, two cores, 4 MB flash</dd></div>
+        <div><dt>Code</dt><dd>MicroPython</dd></div>
+        <div><dt>Network</dt><dd>Wi-Fi</dd></div>
+        <div><dt>Job</dt><dd>Checks commands, sends wake packets</dd></div>
+        <div><dt>Reads messages</dt><dd>Every 7 s</dd></div>
+        <div><dt>If it hangs</dt><dd>Restarts after 30 s</dd></div>
+        <div><dt>Tests</dt><dd>81</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Spark</h2>
+        <p>Spark is the only part that is always on. It accepts only commands signed with the right key, and it can wake three computers. It has no login on any of them, so it cannot control them.</p>
+        <p>A failed update does not leave it dead: after five failed starts in a row, it goes back to the last version known to work.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-ark">
+      <dl class="rows">
+        <div><dt>Model</dt><dd>Lenovo IdeaPad</dd></div>
+        <div><dt>Processor</dt><dd>AMD A10-8700P, 4 cores</dd></div>
+        <div><dt>Memory, disk</dt><dd>8 GB, 1 TB</dd></div>
+        <div><dt>System</dt><dd>Alpine Linux</dd></div>
+        <div><dt>Runs</dt><dd>Git, backups, file sync, dashboard</dd></div>
+        <div><dt>Sleep</dt><dd>Suspend</dd></div>
+        <div><dt>Wake time</dt><dd>9 s</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Ark</h2>
+        <p>Ark is the main server. Its built-in network port is damaged, so it uses a USB network card. That card needs power to receive the wake packet, so Ark suspends instead of powering off.</p>
+        <p>It can also wake without Spark: an alarm in its own clock starts it every midnight for the backups.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-atlas">
+      <dl class="rows">
+        <div><dt>Model</dt><dd>ASUS TUF Gaming laptop</dd></div>
+        <div><dt>Processor</dt><dd>AMD Ryzen 5 3550H, 8 threads</dd></div>
+        <div><dt>Memory, disk</dt><dd>16 GB, 1 TB</dd></div>
+        <div><dt>System</dt><dd>Proxmox</dd></div>
+        <div><dt>Runs</dt><dd>Virtual machines, Minecraft server</dd></div>
+        <div><dt>Sleep</dt><dd>Full power-off</dd></div>
+        <div><dt>Wake time</dt><dd>46 s</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Atlas</h2>
+        <p>Atlas is a laptop used as a server, for the work that is too heavy for Ark. Its built-in network card still receives the wake packet after a normal shutdown, so Atlas can power off completely.</p>
+        <p>It stops its virtual machines first. If one does not stop, Atlas stays on.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-powerstation">
+      <dl class="rows">
+        <div><dt>Type</dt><dd>Desktop PC</dd></div>
+        <div><dt>Processor</dt><dd>AMD Ryzen 5 5600X, 6 cores</dd></div>
+        <div><dt>Memory, disk</dt><dd>32 GB, 1 TB SSD</dd></div>
+        <div><dt>System</dt><dd>CachyOS Linux and Windows</dd></div>
+        <div><dt>Keeps</dt><dd>Third backup copy</dd></div>
+        <div><dt>Sleep</dt><dd>Full power-off</dd></div>
+        <div><dt>Wake time</dt><dd>42 s</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Powerstation</h2>
+        <p>Powerstation is a desktop PC, not a server. Ark wakes it at night only to fetch the backup, and it powers off again after 30 idle minutes.</p>
+        <p>Its copy is on a separate computer, so the backups survive if Ark’s disk fails.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Pablo Tamayo</footer>
+</body>
+</html>

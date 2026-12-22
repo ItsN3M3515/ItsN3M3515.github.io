@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight backup - Pablo Tamayo</title>
+<meta name="description" content="A nightly backup on a server that sleeps: hardware clock wake, restic snapshot, encrypted off-site copy and a desktop PC woken to keep a third one.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/site.css?v=4f340ac1">
+<link rel="stylesheet" href="assets/scene.css?v=e6a8387b">
+<script src="assets/scene.js?v=6117885e" defer></script>
+</head>
+<body class="deck">
+<main class="scene midnight" data-step="5" data-count-step="1" data-count-to="12" data-count-ms="6000">
+  <header>
+    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="sleep-wake.html">Case study</a><a class="tab" href="falling-asleep.html">Falling asleep</a><a class="tab" href="waking-up.html">Waking up</a><a class="tab" href="midnight-backup.html" aria-current="page">Midnight backup</a><a class="tab" href="incidents.html">Incidents</a><a class="tab" href="results.html">Results</a></nav>
+    <h1>Midnight backup</h1>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="device drive" aria-controls="about-drive" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <path d="M50 86h62a20 20 0 0 0 4-39.6A30 30 0 0 0 58 40a23 23 0 0 0-8 46z"/>
+        <circle class="led" cx="112" cy="72" r="4"/>
+      </svg>
+      <strong>Drive</strong><span>Off-site</span>
+    </button>
+
+    <div class="wire upload">
+      <i class="packet" style="--d:1s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/></svg></i>
+      <i class="packet" style="--d:2.2s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/></svg></i>
+      <i class="packet" style="--d:3.4s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/></svg></i>
+      <span>Encrypted copy</span>
+    </div>
+
+    <button type="button" class="device ark" aria-controls="about-ark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="14" y="52" width="132" height="24" rx="5"/>
+        <path d="M14 62h132M28 76v7M132 76v7"/>
+        <path class="port" d="M24 66h12v6H24z"/>
+        <circle class="led" cx="130" cy="69" r="4"/>
+      </svg>
+      <strong>Ark</strong><span class="status" data-steps="Waking|Git off, # s|Saving|Uploading|On|On">On</span>
+    </button>
+
+    <div class="wire pull">
+      <i class="packet bolt" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
+      <i class="packet bolt" style="--d:8.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
+      <i class="packet doc" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 13h18M9 17h11"/></svg></i>
+      <i class="packet doc" style="--d:1.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 13h18M9 17h11"/></svg></i>
+      <b>Wake-on-LAN</b>
+      <span>Read-only copy</span>
+    </div>
+
+    <button type="button" class="device tower" aria-controls="about-powerstation" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="50" y="10" width="60" height="88" rx="5"/>
+        <circle cx="80" cy="42" r="17"/><circle cx="80" cy="42" r="4"/>
+        <path d="M62 74h36M62 82h20"/>
+        <circle class="led" cx="97" cy="87" r="4"/>
+      </svg>
+      <strong>Powerstation</strong><span class="status" data-steps="Off|Off|Off|Off|Waking|On">On</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="tab toggle">Pause</button>
+    <ol class="steps">
+      <li><button type="button"><span>Midnight alarm</span></button></li>
+      <li><button type="button"><span>Git stopped</span></button></li>
+      <li><button type="button"><span>Snapshot</span></button></li>
+      <li><button type="button"><span>Off-site copy</span></button></li>
+      <li><button type="button"><span>Second try</span></button></li>
+      <li><button type="button"><span>Three copies</span></button></li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge">00:00</text>
+        <path class="track bar" d="M20 150h440"/>
+        <path class="good bar tint" pathLength="1" style="--t:3s" d="M20 150h440"/>
+        <path class="mark good in" style="--d:0s" d="M20 136v28"/>
+        <path class="mark good in" style="--d:3s" d="M460 136v28"/>
+        <text x="20" y="192">Alarm</text>
+        <text x="20" y="216" class="dim">00:00</text>
+        <text x="225" y="192" class="dim mid in" style="--d:1s">Network connects</text>
+        <text x="460" y="192" class="end in" style="--d:3s">Backup starts</text>
+        <text x="460" y="216" class="dim end in" style="--d:3s">00:04</text>
+      </svg>
+      <div class="explain">
+        <h2>Midnight alarm</h2>
+        <p>Ark’s hardware clock wakes it at 00:00, Bogotá time. Jobs wait 3 minutes after a wake, so that the network is ready.</p>
+        <p>If Ark is off at midnight, the backup is not lost: a script checks every minute whether today’s has run. These steps follow Ark’s log of 21 December 2026.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="68" class="huge"><tspan class="count">12</tspan> s</text>
+        <text x="14" y="118">Git server</text>
+        <path class="good bar" d="M120 112h90"/>
+        <path class="mark" d="M210 98v28"/>
+        <text x="290" y="118" class="dim mid">Stopped</text>
+        <path class="mark good in" style="--d:6s" d="M370 98v28"/>
+        <path class="span good" pathLength="1" style="--d:6s;animation-duration:2s" d="M370 112h98"/>
+        <text x="14" y="162">Copy</text>
+        <path class="bytes ff in" style="--d:0.8s" d="M219 156h18"/>
+        <path class="bytes ff in" style="--d:1.6s" d="M244 156h18"/>
+        <path class="bytes ff in" style="--d:2.4s" d="M269 156h18"/>
+        <path class="bytes ff in" style="--d:3.2s" d="M294 156h18"/>
+        <path class="bytes ff in" style="--d:4.0s" d="M319 156h18"/>
+        <path class="bytes ff in" style="--d:4.8s" d="M344 156h18"/>
+        <path class="mark track" d="M22 194v20"/><path class="mark good in" style="--d:8s" d="M22 194v20"/>
+        <text x="40" y="210">Repositories</text><text x="468" y="210" class="end in" style="--d:8s">In the copy</text>
+        <path class="mark track" d="M22 232v20"/><path class="mark good in" style="--d:9s" d="M22 232v20"/>
+        <text x="40" y="248">Database</text><text x="468" y="248" class="end in" style="--d:9s">In the copy</text>
+      </svg>
+      <div class="explain">
+        <h2>Git stopped</h2>
+        <p>Ark hosts a private Git server, Forgejo. A copy made while it writes could catch the database halfway, so the script stops it first. That night it was down for 12 seconds.</p>
+        <p>The script starts it again even if the copy fails. Then it opens the copy: if a repository or the database is missing, the backup stops and sends a phone alert.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="bytes in" style="--d:0.0s" d="M18 30h443"/>
+        <path class="bytes in" style="--d:0.6s" d="M18 55h443"/>
+        <path class="bytes in" style="--d:1.2s" d="M18 80h443"/>
+        <path class="bytes in" style="--d:1.8s" d="M18 105h443"/>
+        <path class="bytes in" style="--d:2.4s" d="M18 130h443"/>
+        <path class="bytes ff in" style="--d:3.6s" d="M293 105h18"/>
+        <path class="bytes" d="M18 200h18"/>
+        <text x="48" y="206" class="dim">Already stored</text>
+        <path class="bytes ff in" style="--d:3.6s" d="M241 200h18"/>
+        <text x="271" y="206" class="in" style="--d:3.6s">New, 15 MB</text>
+      </svg>
+      <div class="explain">
+        <h2>Snapshot</h2>
+        <p>The tool is restic. It cuts files into blocks, names each block by its SHA-256 hash, and stores only the blocks it does not have. That night added about 15 MB.</p>
+        <p>Each snapshot is small, but any of them can be restored in full. Ark keeps 14 daily, 8 weekly and 3 monthly ones, all encrypted.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="40">Ark</text>
+        <path class="bytes" d="M100 34h268M400 34h68"/>
+        <path class="bytes ff" d="M375 34h18"/>
+        <path class="track" d="M384 49v114"/>
+        <path class="bytes ff sent" d="M375 178h18"/>
+        <rect class="disc" x="314" y="82" width="140" height="48" rx="8"/><text x="384" y="112" class="mid">Encrypted</text>
+        <text x="100" y="112" class="dim">Only new blocks</text>
+        <text x="14" y="184">Drive</text>
+        <path class="bytes" d="M100 178h268M400 178h68"/>
+        <path class="mark track" d="M22 230v20"/><path class="mark good in" style="--d:8s" d="M22 230v20"/>
+        <text x="40" y="246">Tonight’s snapshot</text>
+        <g class="in" style="--d:5.6s"><text x="468" y="246" class="dim end gone" style="--d:7.7s">Reading Drive’s list</text></g>
+        <text x="468" y="246" class="end in" style="--d:8s">Found on Drive</text>
+      </svg>
+      <div class="explain">
+        <h2>Off-site copy</h2>
+        <p>The snapshot also goes to Google Drive, in case every computer at home is lost. Ark sends only the blocks that Drive does not have, and encrypts them first, so Google cannot read them. This took 46 seconds.</p>
+        <p>An upload without errors proves little: it may have sent only old snapshots. So the script asks Drive for its list and looks for tonight’s. Only then does it count as a success.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="40" y="84">First packet</text>
+        <text x="470" y="84" class="end in" style="--d:8.6s">Second packet</text>
+        <path class="track" d="M40 116h428"/>
+        <path class="span up" pathLength="1" style="--d:.6s" d="M40 116h200"/>
+        <path class="mark" d="M40 102v28"/>
+        <path class="mark bad in" style="--d:4.6s" d="M240 102v28"/>
+        <path class="mark in" style="--d:8.6s" d="M440 102v28"/>
+        <path class="mark good in" style="--d:10s" d="M468 102v28"/>
+        <path class="cursor" d="M40 96v40"/>
+        <text x="40" y="184" class="dim mid">0</text>
+        <text x="240" y="160" class="warn mid in" style="--d:4.6s">No answer</text>
+        <text x="240" y="184" class="dim mid">5 min</text>
+        <text x="470" y="160" class="end in" style="--d:10s">Online after 42 s</text>
+        <text x="440" y="184" class="dim mid">10 min</text>
+      </svg>
+      <div class="explain">
+        <h2>Second try</h2>
+        <p>The third copy goes to Powerstation, a desktop PC that is off. Ark sends it a Wake-on-LAN packet. That night, 5 minutes passed without an answer.</p>
+        <p>Ark tries once more, 10 minutes after the first packet. This time Powerstation was online in 42 seconds. The log does not show why the first try failed. If both fail, Ark sends a phone alert.</p>
+      </div>
+    </section>
+    <section class="panel open">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark track" d="M22 20v20"/><path class="mark good in" style="--d:0.6s" d="M22 20v20"/>
+        <text x="40" y="36">Ark</text><text x="460" y="36" class="end in" style="--d:0.6s">00:04:18</text>
+        <path class="mark track" d="M22 62v20"/><path class="mark good in" style="--d:1.6s" d="M22 62v20"/>
+        <text x="40" y="78">Google Drive</text><text x="460" y="78" class="end in" style="--d:1.6s">00:05:04</text>
+        <path class="mark track" d="M22 104v20"/><path class="mark good in" style="--d:2.6s" d="M22 104v20"/>
+        <text x="40" y="120">Powerstation</text><text x="460" y="120" class="end in" style="--d:2.6s">00:15:51</text>
+        <g class="in" style="--d:7s"><text x="40" y="190" class="dim">Ark asleep</text><text x="460" y="190" class="dim end">00:47</text></g>
+        <g class="in" style="--d:8s"><text x="40" y="226" class="dim">Powerstation off</text><text x="460" y="226" class="dim end">00:51</text></g>
+      </svg>
+      <div class="explain">
+        <h2>Three copies</h2>
+        <p>Powerstation fetches the backup itself, with a key that can only read, into a repository of its own. Ark has no key that can delete it. The transfer took 5 seconds.</p>
+        <p>It reports success only if the newest snapshot is under 49 hours old. After 30 idle minutes, Ark suspends and Powerstation powers off.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-drive">
+      <dl class="rows">
+        <div><dt>Tools</dt><dd>restic, rclone</dd></div>
+        <div><dt>Encryption</dt><dd>On Ark, before upload</dd></div>
+        <div><dt>Password</dt><dd>Different from Ark’s copy</dd></div>
+        <div><dt>Restore test</dt><dd>Passed, 10 December 2026</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Google Drive</h2>
+        <p>The test restored 5,544 files from Drive and again from Powerstation. Every SHA-256 hash matched Ark’s snapshot. The Git repositories and the database were checked too.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-ark">
+      <dl class="rows">
+        <div><dt>Saved</dt><dd>Git, settings, scripts, shared files</dd></div>
+        <div><dt>Runs</dt><dd>Once per calendar day</dd></div>
+        <div><dt>Start to Drive</dt><dd>64 s</dd></div>
+        <div><dt>On failure</dt><dd>Phone alert</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Ark</h2>
+        <p>While a backup runs, the idle guard counts Ark as busy, so it cannot fall asleep halfway.</p>
+        <p>The backup contains secrets, such as the server’s own keys. That is why every copy is encrypted, and why the unencrypted Git dump is deleted at the end of each run, even a failed one.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-powerstation">
+      <dl class="rows">
+        <div><dt>Type</dt><dd>Desktop PC, Linux and Windows</dd></div>
+        <div><dt>Packet to online</dt><dd>42 s</dd></div>
+        <div><dt>Transfer</dt><dd>5 s, SFTP</dd></div>
+        <div><dt>Powers off</dt><dd>After 30 idle min</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Powerstation</h2>
+        <p>If it is already on, Ark sends no packet and only starts the transfer, as on 20 December.</p>
+        <p>Its shutdown script sets the next start to Linux, so a wake does not end up in Windows. Ark can only start a few fixed tasks on it, not run commands of its own.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Pablo Tamayo</footer>
+</body>
+</html>

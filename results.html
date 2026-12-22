@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results - Pablo Tamayo</title>
+<meta name="description" content="Measured results of servers that sleep: time asleep, wake times, wake tests, restores, code tests, and what is still open.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/site.css?v=4f340ac1">
+<link rel="stylesheet" href="assets/scene.css?v=e6a8387b">
+<script src="assets/scene.js?v=6117885e" defer></script>
+</head>
+<body class="deck">
+<main class="scene results" data-step="5" data-count-step="0" data-count-to="81" data-count-ms="4000">
+  <header>
+    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="sleep-wake.html">Case study</a><a class="tab" href="falling-asleep.html">Falling asleep</a><a class="tab" href="waking-up.html">Waking up</a><a class="tab" href="midnight-backup.html">Midnight backup</a><a class="tab" href="incidents.html">Incidents</a><a class="tab" href="results.html" aria-current="page">Results</a></nav>
+    <h1>Results</h1>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="device ark" aria-controls="about-ark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="14" y="52" width="132" height="24" rx="5"/>
+        <path d="M14 62h132M28 76v7M132 76v7"/>
+        <path class="port" d="M24 66h12v6H24z"/>
+        <circle class="led" cx="130" cy="69" r="4"/>
+      </svg>
+      <strong>Ark</strong><span class="status" data-steps="#% asleep|9 s|7 of 7|3 copies|Tested|"></span>
+    </button>
+
+    <div class="wire magic to-ark">
+      <i class="packet" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
+      <span>Wake-on-LAN</span>
+    </div>
+
+    <button type="button" class="device spark" aria-controls="about-spark" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="30" y="26" width="100" height="58" rx="5"/>
+        <path d="M42 26v-9M55 26v-9M68 26v-9M81 26v-9M94 26v-9M107 26v-9M42 84v9M55 84v9M68 84v9M81 84v9M94 84v9M107 84v9"/>
+        <rect x="42" y="38" width="38" height="34" rx="2"/>
+        <path d="M96 38h22v7H96v7h22v7H96"/>
+        <circle class="led" cx="118" cy="73" r="4"/>
+      </svg>
+      <strong>Spark</strong><span class="status" data-steps="||Wakes both||Tested|"></span>
+    </button>
+
+    <div class="wire magic">
+      <i class="packet" style="--d:3s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
+      <span>Wake-on-LAN</span>
+    </div>
+
+    <button type="button" class="device atlas" aria-controls="about-atlas" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="32" y="12" width="96" height="66" rx="6"/>
+        <path d="M18 88h124l-8 10H26z"/>
+        <rect x="46" y="28" width="30" height="34" rx="3"/><rect x="84" y="28" width="30" height="34" rx="3"/>
+        <circle class="led" cx="80" cy="93" r="3"/>
+      </svg>
+      <strong>Atlas</strong><span class="status" data-steps="|46 s|8 of 8||Tested|Wake fails">Wake fails</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="tab toggle">Pause</button>
+    <ol class="steps">
+      <li><button type="button"><span>Time asleep</span></button></li>
+      <li><button type="button"><span>Wake times</span></button></li>
+      <li><button type="button"><span>Wake tests</span></button></li>
+      <li><button type="button"><span>Restore</span></button></li>
+      <li><button type="button"><span>Code tests</span></button></li>
+      <li><button type="button"><span>Still open</span></button></li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge"><tspan class="count">81</tspan>%</text>
+        <text x="460" y="56" class="end">Asleep</text>
+        <text x="460" y="84" class="dim end">45.9 of 56.5 h</text>
+        <path class="track" d="M20 164h440"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:0.0s" d="M20.0 164H40.7"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:0.4s" d="M59.8 164H74.0"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:0.8s" d="M103.3 164H110.2"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:1.9s" d="M225.4 164H235.2"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:2.3s" d="M278.2 164H290.8"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:2.5s" d="M292.8 164H298.9"/>
+        <path class="span up" pathLength="1" style="--t:.3s;--d:3.9s" d="M447.5 164H460.0"/>
+        <text x="20" y="138" class="dim">Awake</text>
+        <text x="168" y="138" class="dim mid in" style="--d:1.9s">Asleep</text>
+        <text x="373" y="138" class="dim mid in" style="--d:3.9s">Asleep</text>
+        <path class="track" d="M106 178v14M292.8 178v14"/>
+        <text x="106" y="216" class="dim mid">20 Dec</text>
+        <text x="292.8" y="216" class="dim mid">21 Dec</text>
+      </svg>
+      <div class="explain">
+        <h2>Time asleep</h2>
+        <p>Ark slept for 45.9 of 56.5 hours, from its start on 19 December 2026 until the night of the 21st. The thick bars are the hours it was awake: for work, or for the midnight backup.</p>
+        <p>It fell asleep six times, each time after 30 minutes without activity. The longest sleep was 19 hours. This is one weekend and a Monday, not a yearly average.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="50">Ark, from suspend</text><text x="460" y="50" class="end in" style="--d:1.5s">9 s</text>
+        <path class="track" d="M20 74h440"/>
+        <path class="span up" pathLength="1" style="--t:0.9s;--d:.6s" d="M20 74H99.2"/>
+        <path class="mark good in" style="--d:1.5s" d="M99.2 60v28"/>
+        <text x="20" y="130">Atlas, from off</text><text x="460" y="130" class="end in" style="--d:5.2s">46 s</text>
+        <path class="track" d="M20 154h440"/>
+        <path class="span up" pathLength="1" style="--t:4.6s;--d:.6s" d="M20 154H424.8"/>
+        <path class="mark good in" style="--d:5.2s" d="M424.8 140v28"/>
+        <text x="20" y="210">Powerstation, from off</text><text x="460" y="210" class="end in" style="--d:4.8s">42 s</text>
+        <path class="track" d="M20 234h440"/>
+        <path class="span up" pathLength="1" style="--t:4.2s;--d:.6s" d="M20 234H389.6"/>
+        <path class="mark good in" style="--d:4.8s" d="M389.6 220v28"/>
+      </svg>
+      <div class="explain">
+        <h2>Wake times</h2>
+        <p>Each bar runs from the Wake-on-LAN packet until the machine answers. Ark is only suspended: its memory keeps power, so it continues where it stopped. Atlas and Powerstation are fully off and have to start from the beginning.</p>
+        <p>Each figure is one real wake, at home. From outside, the request first waits until Spark collects it: on the first try that took 30 seconds in all for Ark and 71 for Atlas.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="70">Ark, September</text>
+        <path class="mark good in" style="--d:0.6s" d="M214 54v20"/><path class="mark good in" style="--d:0.9s" d="M236 54v20"/><path class="mark good in" style="--d:1.2s" d="M258 54v20"/><path class="mark good in" style="--d:1.5s" d="M280 54v20"/><path class="mark good in" style="--d:1.8s" d="M302 54v20"/><path class="mark good in" style="--d:2.1s" d="M324 54v20"/><path class="mark good in" style="--d:2.4s" d="M346 54v20"/>
+        <text x="460" y="70" class="end in" style="--d:2.6s">7 of 7</text>
+        <text x="20" y="140">Atlas, September</text>
+        <path class="mark good in" style="--d:3.0s" d="M214 124v20"/><path class="mark good in" style="--d:3.3s" d="M236 124v20"/><path class="mark good in" style="--d:3.6s" d="M258 124v20"/><path class="mark good in" style="--d:3.9s" d="M280 124v20"/><path class="mark good in" style="--d:4.2s" d="M302 124v20"/><path class="mark good in" style="--d:4.5s" d="M324 124v20"/><path class="mark good in" style="--d:4.8s" d="M346 124v20"/><path class="mark good in" style="--d:5.1s" d="M368 124v20"/>
+        <text x="460" y="140" class="end in" style="--d:5.3s">8 of 8</text>
+        <text x="20" y="210">Ark, November</text>
+        <path class="mark bad in" style="--d:6.0s" d="M214 194v20"/><path class="mark bad in" style="--d:6.5s" d="M236 194v20"/><path class="mark bad in" style="--d:7.0s" d="M258 194v20"/><path class="mark good in" style="--d:8.2s" d="M280 194v20"/>
+        <text x="460" y="210" class="end warn in" style="--d:7.4s">3 failed</text>
+      </svg>
+      <div class="explain">
+        <h2>Wake tests</h2>
+        <p>In September 2026 Spark woke Ark 7 times out of 7 and Atlas 8 out of 8. Three wakes of each came through the internet, one of them over mobile data.</p>
+        <p>In November it failed three times in a few days. Ark was fine: Spark itself was off the network. It was powered from a USB port on Ark. On a wall charger it answered again, and woke Ark in a test the same night. Why it stopped is not proven.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge">5,544</text>
+        <text x="460" y="84" class="dim end">Files restored</text>
+        <path class="mark track" d="M22 134v20"/><path class="mark good in" style="--d:1.6s" d="M22 134v20"/><text x="40" y="150">From Google Drive</text><text x="460" y="150" class="end in" style="--d:1.6s">Identical</text>
+        <path class="mark track" d="M22 184v20"/><path class="mark good in" style="--d:2.6s" d="M22 184v20"/><text x="40" y="200">From Powerstation</text><text x="460" y="200" class="end in" style="--d:2.6s">Identical</text>
+      </svg>
+      <div class="explain">
+        <h2>Restore</h2>
+        <p>A backup counts only once it has been restored. On 10 December 2026 the same snapshot was restored twice, from Google Drive and from Powerstation. Every file matched the original by its SHA-256 hash.</p>
+        <p>A new backup is made every night. On 21 December all three copies, on Ark, Google Drive and Powerstation, were ready by 00:16.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="84" class="huge">122</text>
+        <text x="460" y="84" class="dim end">Tests passed</text>
+        <path class="mark track" d="M22 120v20"/><path class="mark good in" style="--d:1s" d="M22 120v20"/><text x="40" y="136">Idle guard</text><text x="460" y="136" class="end in" style="--d:1s">41</text>
+        <path class="mark track" d="M22 156v20"/><path class="mark good in" style="--d:1.8s" d="M22 156v20"/><text x="40" y="172">Spark firmware</text><text x="460" y="172" class="end in" style="--d:1.8s">61</text>
+        <path class="mark track" d="M22 192v20"/><path class="mark good in" style="--d:2.6s" d="M22 192v20"/><text x="40" y="208">Phone wake</text><text x="460" y="208" class="end in" style="--d:2.6s">11</text>
+        <path class="mark track" d="M22 228v20"/><path class="mark good in" style="--d:3.4s" d="M22 228v20"/><text x="40" y="244">Wake command</text><text x="460" y="244" class="end in" style="--d:3.4s">9</text>
+      </svg>
+      <div class="explain">
+        <h2>Code tests</h2>
+        <p>The idle guard decides when a server may switch off, so its tests look for wrong decisions: a request that never ends, a check that hangs, a state it cannot read. When in doubt, the server stays on.</p>
+        <p>Spark’s tests run its code on a simulated board, with false, repeated and expired messages. A simulation cannot show a loose cable or a dead USB port, so wakes are also tested on the real machines.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <path class="mark track" style="--d:2s" d="M22 54v20"/><text x="40" y="70">Power saved</text><text x="460" y="70" class="end dim in" style="--d:0.6s">Not measured</text>
+        <path class="mark track" style="--d:2s" d="M22 124v20"/><text x="40" y="140">Wake after a power cut</text><text x="460" y="140" class="end dim in" style="--d:1.3s">Not tested</text>
+        <path class="mark bad in" style="--d:2s" d="M22 194v20"/><text x="40" y="210">Wake after a forced off</text><text x="460" y="210" class="end warn in" style="--d:2s">Fails on Atlas</text>
+      </svg>
+      <div class="explain">
+        <h2>Still open</h2>
+        <p>Asleep for 81% of the time does not mean 81% less electricity. That needs a power meter at the plug: one week with sleep, one week without.</p>
+        <p>If Atlas is switched off by force, Spark cannot wake it, and someone has to press its button. The likely reason is that the system prepares the network card for waking during a normal shutdown. A power cut may do the same, but has not been tested.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-ark">
+      <dl class="rows">
+        <div><dt>Sleeps counted</dt><dd>6</dd></div>
+        <div><dt>Longest sleep</dt><dd>19 h 6 min</dd></div>
+        <div><dt>Wake time</dt><dd>9 s</dd></div>
+        <div><dt>Wake tests</dt><dd>7 of 7</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Ark</h2>
+        <p>The time asleep comes from Linux itself. It has one clock that stops during suspend and one that does not. The difference is the time asleep.</p>
+        <p>Ark’s own log agrees. It writes a line at least every few minutes while awake, and the six gaps add up to the same 45.9 hours.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-spark">
+      <dl class="rows">
+        <div><dt>Board</dt><dd>ESP32, MicroPython</dd></div>
+        <div><dt>Wakes, September</dt><dd>15 of 15</dd></div>
+        <div><dt>Failed, November</dt><dd>3</dd></div>
+        <div><dt>Tests</dt><dd>81</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Spark</h2>
+        <p>Spark is the only machine that is always on, and there is no spare. When it is off the network, nobody can wake a server on request.</p>
+        <p>Ark has a second way: an alarm in its own clock wakes it every midnight, without Spark.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-atlas">
+      <dl class="rows">
+        <div><dt>Wake time</dt><dd>46 s</dd></div>
+        <div><dt>Wake tests</dt><dd>8 of 8</dd></div>
+        <div><dt>Off after</dt><dd>30 min 43 s idle</dd></div>
+        <div><dt>After a forced off</dt><dd>Does not wake</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Atlas</h2>
+        <p>On 8 November 2026 Atlas was switched off by force, as a test. Spark sent the packet, but Atlas did not answer for 5 minutes, until its button was pressed.</p>
+        <p>After a normal shutdown on the same day, it woke in 48 seconds. The time in the drawing, 46 seconds, was measured on 1 December.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Pablo Tamayo</footer>
+</body>
+</html>

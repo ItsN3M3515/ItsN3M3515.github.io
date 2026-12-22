@@ -1,0 +1,5 @@
+- [Home](Home)
+- [How a scene works](How-a-scene-works)
+- [Working with AI agents](Working-with-AI-agents)
+- [Checks and publishing](Checks-and-publishing)
+- [Open the site](https://itsn3m3515.github.io/)
