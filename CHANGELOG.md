@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- New home page: the same player as the project pages, with one step and one drawing per project.
+
 ## 1.0.0
 
 - Home page with four projects.

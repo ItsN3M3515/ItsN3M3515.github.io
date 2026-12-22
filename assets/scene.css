@@ -224,6 +224,27 @@
 .steps button:active { transform: scale(.96); }
 .scene .steps button[aria-current] { color: var(--ink); font-weight: 600; }
 
+/* Home page: each step is a project, so its drawing stands on the step itself.
+   The three servers light up when their wake times appear in the close-up. */
+.home { --draw: clamp(5rem, 14vh, 10rem); }
+.home .role { font-size: 1.2rem; font-weight: 600; margin-top: .5rem; }
+.home .controls { align-items: end; }
+.home .steps { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.home .steps button { flex-direction: column; padding: 0; }
+.home .steps button::before, .home .steps button::after { top: calc(var(--draw) + 1rem); }
+.home .steps svg {
+  height: var(--draw); max-width: 100%; margin-bottom: 1.9rem; opacity: .4; transition: opacity .25s;
+  fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.home .steps button:hover svg { opacity: .7; }
+.home .steps button[aria-current] svg { opacity: 1; }
+.home .steps span { font-size: 1.15rem; font-weight: 600; }
+.home .steps small { font-size: 1rem; font-weight: 400; color: var(--muted); }
+.home .steps [aria-current] .led { fill: var(--on); stroke: var(--on); animation: lamp .2s var(--at, 0s) both; }
+.home .l1 { --at: 4.6s; } .home .l2 { --at: 7.9s; } .home .l3 { --at: 8.3s; }
+.home .explain .facts { margin-bottom: .8rem; }
+.home .explain .actions { margin-top: 1.4rem; }
+
 /* Panels share one cell, so the page never changes height between steps. */
 .panels { display: grid; }
 .panel { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
@@ -308,6 +329,13 @@
   .scene { gap: .9rem; padding-block: .6rem 0; }
   .scene header { gap: .4rem; }
   .deck footer { padding-block: .5rem .8rem; }
+  .home .steps svg { margin-bottom: 1.6rem; }
+  .home .steps button::before, .home .steps button::after { top: calc(var(--draw) + .7rem); }
+  .home .explain .actions { margin-top: 1rem; }
+}
+/* Tablets on the home page: the text needs the wider half. */
+@media (min-width: 48.01rem) and (max-width: 66rem) {
+  .home .panel { grid-template-columns: 2fr 3fr; gap: 2rem; }
 }
 /* Tablets: the seven tabs stay on one line. */
 @media (min-width: 48.01rem) and (max-width: 56rem) {
@@ -340,4 +368,16 @@
   .overview .device > svg { width: 78%; }
   .overview .wire { height: calc(var(--size) * .78 * 110 / 160); }
   .overview .device strong { font-size: 1rem; }
+  /* Home: contact links under the name, four drawings in one row. */
+  .home { --draw: calc((100vw - 6.6rem) / 4 * .77); }
+  .home .links .tab:first-child { display: none; }
+  .home .links .tab:nth-child(2) { grid-column: 1 / -1; }
+  .home .controls { grid-template-columns: 1fr; }
+  .home .toggle { justify-self: start; order: 1; }
+  .home .steps { gap: .9rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .home .steps button { min-height: 0; }
+  .home .steps span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: clamp(.72rem, 3.5vw, .9rem); }
+  .home .steps small { display: none; }
+  .home .steps svg { margin-bottom: 1.4rem; }
+  .home .steps button::before, .home .steps button::after { top: calc(var(--draw) + .8rem); }
 }
