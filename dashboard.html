@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One page for the whole home lab - Pablo Tamayo</title>
+<meta name="description" content="How a private home lab dashboard checks machines, marks old data, runs safe actions and publishes a filtered copy. Pablo Tamayo.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="assets/site.css?v=f428a572">
+<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
+<script src="assets/scene.js?v=6117885e" defer></script>
+</head>
+<body class="deck">
+<main class="scene lab" data-step="5" data-count-step="0" data-count-to="17" data-count-ms="2800">
+  <header>
+    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="dashboard.html" aria-current="page">Dashboard</a></nav>
+    <div>
+      <h1>One page for the whole home lab</h1>
+      <p class="facts">Go, JavaScript, Python, Tailscale, GitHub Pages</p>
+    </div>
+  </header>
+
+  <div class="stage">
+    <button type="button" class="device machines" aria-controls="about-machines" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="18" y="14" width="124" height="22" rx="5"/><path d="M30 25h26"/><circle class="led" cx="126" cy="25" r="4"/>
+        <rect x="18" y="44" width="124" height="22" rx="5"/><path d="M30 55h26"/><circle class="led" cx="126" cy="55" r="4"/>
+        <rect x="18" y="74" width="124" height="22" rx="5"/><path d="M30 85h26"/><circle class="led" cx="126" cy="85" r="4"/>
+      </svg>
+      <strong>Home lab</strong><span class="status" data-steps="# checks|No answer|Waking|On|On|On">On</span>
+    </button>
+    <div class="wire checks"><i class="packet" style="--d:0.4s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 14h18M9 19h10"/></svg></i><i class="packet" style="--d:1.4s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 14h18M9 19h10"/></svg></i><i class="packet" style="--d:2.4s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 14h18M9 19h10"/></svg></i><span>Checks</span></div>
+    <button type="button" class="device board" aria-controls="about-dashboard" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="18" y="12" width="124" height="86" rx="6"/><path d="M46 12v86M27 28h10M27 40h10M27 52h10"/><rect x="56" y="22" width="32" height="17" rx="2"/><circle class="led" cx="81" cy="30.5" r="2.5"/><rect x="96" y="22" width="32" height="17" rx="2"/><circle class="led" cx="121" cy="30.5" r="2.5"/><rect x="56" y="46" width="32" height="17" rx="2"/><circle class="led" cx="81" cy="54.5" r="2.5"/><rect x="96" y="46" width="32" height="17" rx="2"/><circle class="led" cx="121" cy="54.5" r="2.5"/><rect x="56" y="70" width="32" height="17" rx="2"/><circle class="led" cx="81" cy="78.5" r="2.5"/><rect x="96" y="70" width="32" height="17" rx="2"/><circle class="led" cx="121" cy="78.5" r="2.5"/>
+      </svg>
+      <strong>Dashboard</strong><span class="status" data-steps="All in one|Marked stale|Requested|Switching|Copying|Fixed">Fixed</span>
+    </button>
+    <div class="wire copy"><i class="packet" style="--d:5.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M1.5 9h33"/><path d="M8 15h8M20 15h8"/></svg></i><span>Copy</span></div>
+    <button type="button" class="device public" aria-controls="about-public" aria-expanded="false">
+      <svg viewBox="0 0 160 110" aria-hidden="true">
+        <rect x="18" y="12" width="124" height="86" rx="6"/><path d="M18 28h124M27 20h.01M35 20h.01M43 20h.01"/>
+        <rect x="30" y="38" width="44" height="20" rx="2"/><rect x="86" y="38" width="44" height="20" rx="2"/><rect x="30" y="68" width="44" height="20" rx="2"/><rect x="86" y="68" width="44" height="20" rx="2"/>
+        <circle class="led" cx="130" cy="20" r="3"/>
+      </svg>
+      <strong>Public copy</strong><span class="status" data-steps="Read only|Read only|Read only|Read only|Every 15 min|Read only">Read only</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="tab toggle">Pause</button>
+    <ol class="steps">
+      <li><button type="button"><span>One page</span></button></li>
+      <li><button type="button"><span>Old data</span></button></li>
+      <li><button type="button"><span>Buttons</span></button></li>
+      <li><button type="button"><span>New version</span></button></li>
+      <li><button type="button"><span>Public copy</span></button></li>
+      <li><button type="button"><span>Reload loop</span></button></li>
+    </ol>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="14" y="70" class="huge count">17</text><text x="460" y="70" class="dim end">checks</text>
+        <path class="track" d="M20 126h440"/><path class="mark in" style="--d:0.4s" d="M40 112v28"/><path class="mark in" style="--d:0.55s" d="M65 112v28"/><path class="mark in" style="--d:0.7s" d="M90 112v28"/><path class="mark in" style="--d:0.85s" d="M115 112v28"/><path class="mark in" style="--d:1.0s" d="M140 112v28"/><path class="mark in" style="--d:1.15s" d="M165 112v28"/><path class="mark in" style="--d:1.3s" d="M190 112v28"/><path class="mark in" style="--d:1.45s" d="M215 112v28"/><path class="mark in" style="--d:1.6s" d="M240 112v28"/><path class="mark in" style="--d:1.75s" d="M265 112v28"/><path class="mark in" style="--d:1.9s" d="M290 112v28"/><path class="mark in" style="--d:2.05s" d="M315 112v28"/><path class="mark in" style="--d:2.2s" d="M340 112v28"/><path class="mark in" style="--d:2.35s" d="M365 112v28"/><path class="mark in" style="--d:2.5s" d="M390 112v28"/><path class="mark in" style="--d:2.65s" d="M415 112v28"/><path class="mark in" style="--d:2.8s" d="M440 112v28"/>
+        <text x="20" y="190">Devices</text><text x="460" y="190" class="end">6</text>
+        <text x="20" y="232">Next round</text><text x="460" y="232" class="end">After about 30 s</text>
+      </svg>
+      <div class="explain">
+        <h2>One page</h2>
+        <p>My home lab has servers, computers, backups and services, and most have their own tool. One page answers the first question for all of them: does something need my attention?</p>
+        <p>The backend is one static Go binary, standard library only, with the frontend embedded. It runs 17 checks on 6 devices about every 30 seconds, and is reachable only over my VPN. The numbers are from 22 December 2026.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="34">Check</text>
+        <path class="track" d="M20 80h440"/>
+        <path class="mark good in" style="--d:0.6s" d="M40 66v28"/><path class="mark good in" style="--d:1.2s" d="M90 66v28"/><path class="mark good in" style="--d:1.8s" d="M140 66v28"/><path class="mark bad in" style="--d:2.4s" d="M190 66v28"/><path class="mark bad in" style="--d:3s" d="M240 66v28"/><path class="mark bad in" style="--d:3.6s" d="M290 66v28"/><path class="mark bad in" style="--d:4.2s" d="M340 66v28"/>
+        <text x="140" y="120" class="mid dim in" style="--d:1.8s">Last answer</text><text x="460" y="120" class="warn end in" style="--d:2.4s">No answer</text>
+        <text x="20" y="176">Page shows</text>
+        <path class="track" d="M20 206h440"/>
+        <path class="span good" pathLength="1" style="--t:1.2s;--d:.6s" d="M40 206h150"/><path class="span used" pathLength="1" style="--t:1.8s;--d:2.4s" d="M190 206h150"/><path class="span bad" pathLength="1" style="--t:1.4s;--d:4.2s" d="M340 206h120"/>
+        <text x="115" y="246" class="mid dim in" style="--d:.6s">Online</text><text x="265" y="246" class="mid dim in" style="--d:2.4s">Last known</text><text x="400" y="246" class="mid warn in" style="--d:4.2s">Stale</text>
+      </svg>
+      <div class="explain">
+        <h2>Old data</h2>
+        <p>A status page can fail in a dangerous way: it keeps showing green after the check behind it has died. So each check polls on its own schedule, with a deadline, and every value carries the time of its last success.</p>
+        <p>When a check times out, the page says so and keeps the last known value. After 120 seconds without a success, the value is marked stale. Unknown never counts as healthy.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="140" y="34" class="mid">Me</text><text x="250" y="34" class="mid">On the list</text><text x="380" y="34" class="mid">Fits the state</text>
+        <path class="track" d="M140 50v170M250 50v170M380 50v170"/>
+        <text x="20" y="84" class="dim">Wake</text>
+        <path class="route good" pathLength="1" style="--t:3s;--d:.6s" d="M20 106h440"/>
+        <path class="mark good in" style="--d:1.4s" d="M140 92v28"/><path class="mark good in" style="--d:2.2s" d="M250 92v28"/><path class="mark good in" style="--d:3s" d="M380 92v28"/>
+        <text x="460" y="84" class="end in" style="--d:3.6s">Sent</text>
+        <text x="20" y="164" class="dim">Other</text>
+        <path class="route" pathLength="1" style="--t:1.6s;--d:4.4s" d="M20 186h230"/>
+        <path class="mark good in" style="--d:5.2s" d="M140 172v28"/><path class="mark bad in" style="--d:6s" d="M250 172v28"/>
+        <text x="460" y="250" class="warn end in" style="--d:6s">Refused, nothing runs</text>
+      </svg>
+      <div class="explain">
+        <h2>Buttons</h2>
+        <p>The page can also act: wake a machine, restart a service, start a backup. The browser sends only an action name in a <code>POST</code> without a body. The server maps it to a command compiled into the binary, so no request data ever reaches a command line.</p>
+        <p>It also checks identity, same origin, a rate limit and the current state. The reply is a job ID, so the page says “requested”, not “done”. It says done only when the next check sees the result.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="28">Answers</text><text x="460" y="28" class="end in" style="--d:3.4s">New version stays</text>
+        <path class="track" d="M20 62h440"/>
+        <path class="span" pathLength="1" style="--t:1.6s;--d:.4s" d="M20 62h100"/><text x="70" y="102" class="mid dim in" style="--d:.4s">Tests</text>
+        <path class="mark in" style="--d:2.4s" d="M150 48v28"/><text x="160" y="102" class="mid dim in" style="--d:2.4s">Switch</text><path class="mark good in" style="--d:3.4s" d="M172 48v28"/>
+        <text x="20" y="156">No answer</text><text x="460" y="156" class="warn end in" style="--d:7.8s">Old version returns</text>
+        <path class="track" d="M20 190h440"/>
+        <path class="span" pathLength="1" style="--t:.8s;--d:3.8s" d="M20 190h100"/><path class="mark in" style="--d:4.4s" d="M150 176v28"/><path class="mark bad in" style="--d:4.6s" d="M172 176v28"/><path class="mark bad in" style="--d:4.9s" d="M192 176v28"/><path class="mark bad in" style="--d:5.2s" d="M212 176v28"/><path class="mark bad in" style="--d:5.5s" d="M232 176v28"/><path class="mark bad in" style="--d:5.8s" d="M252 176v28"/><path class="mark bad in" style="--d:6.1s" d="M272 176v28"/><path class="mark bad in" style="--d:6.4s" d="M292 176v28"/><path class="mark bad in" style="--d:6.7s" d="M312 176v28"/><path class="mark bad in" style="--d:7.0s" d="M332 176v28"/><path class="mark bad in" style="--d:7.3s" d="M352 176v28"/><path class="mark good in" style="--d:7.8s" d="M400 176v28"/>
+        <text x="262" y="230" class="mid dim in" style="--d:4.6s">10 tries, 2 s apart</text>
+      </svg>
+      <div class="explain">
+        <h2>New version</h2>
+        <p>One command ships a release. It refuses uncommitted changes, runs <code>go vet</code>, the tests and the race detector, and compares SHA-256 hashes after the upload. Then it switches a symlink to the new version in one atomic step.</p>
+        <p>The new version must answer with its own version number. The script asks up to ten times, and otherwise rolls back. A bad release should not leave me without the page I need to repair it.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="30">My page</text><path class="bytes ff" d="M20 60h18"/><path class="bytes ff" d="M56 60h18"/><path class="bytes ff" d="M92 60h18"/><path class="bytes ff" d="M128 60h18"/><path class="bytes ff" d="M164 60h18"/><path class="bytes ff" d="M200 60h18"/><path class="bytes ff" d="M236 60h18"/><path class="bytes ff" d="M272 60h18"/><path class="bytes ff" d="M308 60h18"/><path class="bytes ff" d="M344 60h18"/><path class="bytes ff" d="M380 60h18"/><path class="bytes ff" d="M416 60h18"/>
+        <text x="20" y="104">Fields on the public list</text><path class="bytes sig in" style="--d:1.0s" d="M20 130h18"/><path class="bytes sig in" style="--d:1.3s" d="M56 130h18"/><path class="bytes sig in" style="--d:1.9s" d="M128 130h18"/><path class="bytes sig in" style="--d:2.5s" d="M200 130h18"/><path class="bytes sig in" style="--d:2.8s" d="M236 130h18"/><path class="bytes sig in" style="--d:3.7s" d="M344 130h18"/>
+        <text x="20" y="182">Search for names, addresses, logins</text>
+        <path class="mark track" d="M22 200v20"/><path class="mark good in" style="--d:5.4s" d="M22 200v20"/><text x="40" y="216" class="in" style="--d:5.4s">None found</text><text x="460" y="216" class="end in" style="--d:5.4s">Published</text>
+        <path class="mark track" d="M22 236v20"/><path class="mark bad in" style="--d:6.6s" d="M22 236v20"/><text x="40" y="252" class="in" style="--d:6.6s">One found</text><text x="460" y="252" class="warn end in" style="--d:6.6s">Nothing published</text>
+      </svg>
+      <div class="explain">
+        <h2>Public copy</h2>
+        <p>Anyone can open a copy of my dashboard. The export is an allowlist: a new field stays private until I add it. Then a second pass scans the whole output for private names, addresses and logins, and one match aborts the publish.</p>
+        <p>A cron job sends a new snapshot every 15 minutes while the server is awake, and the page shows its age. The <a href="https://itsn3m3515.github.io/homelab-dashboard/">live copy</a> has the same buttons, but they do nothing.</p>
+      </div>
+    </section>
+    <section class="panel">
+      <svg class="close" viewBox="0 0 480 270" aria-hidden="true">
+        <text x="20" y="28">Before</text><text x="460" y="28" class="warn end in" style="--d:4.4s">Blocked at 120 a minute</text>
+        <path class="track" d="M20 150h440M20 48h440"/>
+        <path class="route bad" pathLength="1" style="--t:4s;--d:.4s" d="M20 150L340 48"/><path class="mark bad in" style="--d:4.4s" d="M340 36v24"/>
+        <text x="460" y="142" class="dim end">Requests</text>
+        <text x="20" y="196">After</text><text x="460" y="196" class="end in" style="--d:6.4s">One reload, then quiet</text>
+        <path class="track" d="M20 230h440"/><path class="mark good in" style="--d:6.4s" d="M60 216v28"/>
+      </svg>
+      <div class="explain">
+        <h2>Reload loop</h2>
+        <p>A service worker caches the page, so it opens while the server sleeps. It serves the cached copy, compares it with the server’s, and reloads on a difference. On 19 December 2026 it did not stop reloading in my browser.</p>
+        <p>A browser extension made the HTTP cache return old files, so each refresh saved the old version again. Now it fetches with <code>cache: 'no-store'</code>, and reloads only if the stored copy really became the new one.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-machines">
+      <dl class="rows">
+        <div><dt>Devices</dt><dd>6</dd></div>
+        <div><dt>Checks</dt><dd>17</dd></div>
+        <div><dt>Also checked</dt><dd>Backups, file sync, internet, Minecraft</dd></div>
+        <div><dt>Next round</dt><dd>After about 30 s</dd></div>
+        <div><dt>Most machines</dt><dd>Sleep when nobody needs them</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Home lab</h2>
+        <p>A sleeping server is normal here, so the page models which machines are meant to sleep. When one of them is off, it says “Off, as planned” and raises no alert.</p>
+        <p>The <a href="sleep-wake.html">sleep and wake case study</a> shows how the machines fall asleep and wake up.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-dashboard">
+      <dl class="rows">
+        <div><dt>Server</dt><dd>Ark, Alpine Linux</dd></div>
+        <div><dt>Program</dt><dd>Go, standard library only</dd></div>
+        <div><dt>Page</dt><dd>JavaScript, no framework</dd></div>
+        <div><dt>Access</dt><dd>Private network, only my account</dd></div>
+        <div><dt>Limit</dt><dd>3 actions a minute</dd></div>
+        <div><dt>Works offline</dt><dd>Shows the last saved report</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Dashboard</h2>
+        <p>The dashboard runs on Ark, my main server, as an unprivileged user behind an HTTPS proxy that supplies the caller’s identity. Ark also sleeps, so the browser keeps the page and the last report, shows its age and offers to wake Ark.</p>
+        <p>It installs as a progressive web app. The buttons came later: the first version, in September 2026, was read-only.</p>
+      </div>
+    </section>
+    <section class="panel about" id="about-public">
+      <dl class="rows">
+        <div><dt>Host</dt><dd>GitHub Pages</dd></div>
+        <div><dt>New copy</dt><dd>Every 15 min while Ark is awake</dd></div>
+        <div><dt>Private values</dt><dd>Left out</dd></div>
+        <div><dt>Buttons</dt><dd>Do nothing</dd></div>
+        <div><dt>History</dt><dd>Only the newest copy is kept</dd></div>
+      </dl>
+      <div class="explain">
+        <h2>Public copy</h2>
+        <p>The copy is static files on GitHub Pages, not a connection to my home. Visitors never reach my server, and the last snapshot stays online while Ark sleeps.</p>
+        <p>Open the <a href="https://itsn3m3515.github.io/homelab-dashboard/">live copy</a> or read the <a href="https://github.com/ItsN3M3515/homelab-dashboard">source and documentation</a>.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>Pablo Tamayo</footer>
+</body>
+</html>

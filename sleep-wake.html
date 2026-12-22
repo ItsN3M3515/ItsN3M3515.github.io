@@ -7,7 +7,7 @@
 <meta name="description" content="Idle shutdown and remote wake for a home lab. Pablo Tamayo.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f3643aed">
+<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
 <script src="assets/scene.js?v=6117885e" defer></script>
 </head>
 <body class="deck">
@@ -99,8 +99,8 @@
       </svg>
       <div class="explain">
         <h2>The idea</h2>
-        <p>Three home computers run Git, backups and virtual machines, but for most of the day nobody needs them. So they switch themselves off, and come back when a person or a nightly job does.</p>
-        <p>Only Spark, a small ESP32 board, stays on to wake the others. The drawing shows a real day of Ark, the main server. The system has been in use since October 2026.</p>
+        <p>Three Linux machines run Git, backups and virtual machines, but for most of the day nobody needs them. So they suspend or power off, and come back when a person or a scheduled job does.</p>
+        <p>Only Spark, an ESP32 running MicroPython, stays on to wake the others. The drawing shows a real day of Ark, the main server. The system has been in use since October 2026.</p>
       </div>
     </section>
     <section class="panel">
@@ -117,8 +117,8 @@
       </svg>
       <div class="explain">
         <h2>Falling asleep</h2>
-        <p>Every minute, a Python script looks for reasons to stay on: open sessions, Git, backups, file sync, virtual machines. After 30 minutes without any, the computer goes to sleep.</p>
-        <p>If a check cannot give an answer, that counts as a reason to stay on.</p>
+        <p>Every minute, a Python idle guard looks for activity: terminals, TCP connections, backup processes, Syncthing transfers, virtual machines. After 30 minutes without any, the machine suspends or powers off.</p>
+        <p>It fails safe: a check that errors or times out counts as busy.</p>
         <a class="tab" href="falling-asleep.html">Open Falling asleep</a>
       </div>
     </section>
@@ -134,8 +134,8 @@
       </svg>
       <div class="explain">
         <h2>Waking up</h2>
-        <p>The laptop signs a command, and Spark checks the signature before it sends the Wake-on-LAN packet. This works from outside too, and the home router has no open port.</p>
-        <p>Ark is only suspended, so it is back in 9 seconds. The other two start from off.</p>
+        <p>The laptop signs a command with HMAC-SHA256. Spark verifies it and broadcasts a Wake-on-LAN packet. From outside, the command travels through a message relay, so the router has no inbound port.</p>
+        <p>Ark resumes from RAM in 9 seconds. The other two do a cold boot.</p>
         <a class="tab" href="waking-up.html">Open Waking up</a>
       </div>
     </section>
@@ -150,8 +150,8 @@
       </svg>
       <div class="explain">
         <h2>Midnight backup</h2>
-        <p>At midnight Ark wakes itself with an alarm in its hardware clock. It makes a backup, encrypts it and sends a copy to Google Drive.</p>
-        <p>Then it wakes Powerstation, which fetches the third copy. When the work is done, both go back to sleep.</p>
+        <p>At midnight an RTC alarm resumes Ark. It takes an encrypted, deduplicated restic snapshot and copies it to Google Drive.</p>
+        <p>Then it wakes Powerstation, which pulls the third copy with a read-only key. When the work is done, both go back to sleep.</p>
         <a class="tab" href="midnight-backup.html">Open Midnight backup</a>
       </div>
     </section>
@@ -165,8 +165,8 @@
       </svg>
       <div class="explain">
         <h2>Incidents</h2>
-        <p>Sleeping servers break things that expect a computer to be always on. Nightly jobs did not run, the VPN did not come back, and a clock in Spark ran over after 12 days.</p>
-        <p>Each of the five faults has its cause, its fix and the proof that the fix works.</p>
+        <p>Much server software assumes a machine that never stops. Cron skipped its jobs, the VPN client stayed offline after a resume, and a millisecond counter on Spark wrapped after 12.4 days.</p>
+        <p>Each of the five faults has its root cause, its fix and the evidence that the fix works.</p>
         <a class="tab" href="incidents.html">Open Incidents</a>
       </div>
     </section>
@@ -181,7 +181,7 @@
       </svg>
       <div class="explain">
         <h2>Results</h2>
-        <p>Every number is a dated measurement from the logs, with the failures included.</p>
+        <p>Every number is a dated measurement from logs or kernel clocks, with the failures included.</p>
         <p>Power savings are still open. They need a meter at the plug, so the page gives no figure for them.</p>
         <a class="tab" href="results.html">Open Results</a>
       </div>
@@ -198,8 +198,8 @@
       </dl>
       <div class="explain">
         <h2>Laptop</h2>
-        <p>The laptop wakes the servers with one command, <code>spark wake</code>. It tries Spark on the home network first. From anywhere else, the command goes through a message relay.</p>
-        <p>While the laptop works with a server, it asks that server to stay on. If the laptop is closed or crashes, the request runs out by itself.</p>
+        <p>One command, <code>spark wake</code>, tries Spark on the local network first. From anywhere else it publishes the signed message to a relay that Spark polls.</p>
+        <p>While the laptop works with a server, it holds a 15-minute lease there and renews it every 5. If the laptop closes or crashes, the lease expires by itself.</p>
       </div>
     </section>
     <section class="panel about" id="about-spark">
@@ -214,8 +214,8 @@
       </dl>
       <div class="explain">
         <h2>Spark</h2>
-        <p>Spark is the only part that is always on. It accepts only commands signed with the right key, and it can wake three computers. It has no login on any of them, so it cannot control them.</p>
-        <p>A failed update does not leave it dead: after five failed starts in a row, it goes back to the last version known to work.</p>
+        <p>Spark is the only part that is always on. It accepts only authenticated commands and can wake three machines. It has no login on any of them, so a wake is all it can cause.</p>
+        <p>A bad firmware update does not leave it dead: after five failed boots in a row, a launcher rolls back to the last version known to work.</p>
       </div>
     </section>
     <section class="panel about" id="about-ark">
@@ -230,8 +230,8 @@
       </dl>
       <div class="explain">
         <h2>Ark</h2>
-        <p>Ark is the main server. Its built-in network port is damaged, so it uses a USB network card. That card needs power to receive the wake packet, so Ark suspends instead of powering off.</p>
-        <p>It can also wake without Spark: an alarm in its own clock starts it every midnight for the backups.</p>
+        <p>Ark’s built-in network port is damaged, so it uses a USB Ethernet adapter. That adapter loses power in a full shutdown (ACPI S5) and could not receive the wake packet, so Ark suspends to RAM (S3) instead.</p>
+        <p>It can also wake without Spark: an RTC alarm resumes it every midnight for the backups.</p>
       </div>
     </section>
     <section class="panel about" id="about-atlas">
@@ -246,8 +246,8 @@
       </dl>
       <div class="explain">
         <h2>Atlas</h2>
-        <p>Atlas is a laptop used as a server, for the work that is too heavy for Ark. Its built-in network card still receives the wake packet after a normal shutdown, so Atlas can power off completely.</p>
-        <p>It stops its virtual machines first. If one does not stop, Atlas stays on.</p>
+        <p>Atlas is a laptop running Proxmox, for the work that is too heavy for Ark. Its built-in network card stays armed for Wake-on-LAN after a clean shutdown, so Atlas can power off completely.</p>
+        <p>It shuts down its guests first. If one does not stop, the power-off is aborted and Atlas stays on.</p>
       </div>
     </section>
     <section class="panel about" id="about-powerstation">
@@ -262,8 +262,8 @@
       </dl>
       <div class="explain">
         <h2>Powerstation</h2>
-        <p>Powerstation is a desktop PC, not a server. Ark wakes it at night only to fetch the backup, and it powers off again after 30 idle minutes.</p>
-        <p>Its copy is on a separate computer, so the backups survive if Ark’s disk fails.</p>
+        <p>Powerstation is a desktop PC, not a server. Ark wakes it at night only to pull the backup, and it powers off again after 30 idle minutes.</p>
+        <p>Its restic repository is separate, with its own password, so the backups survive if Ark’s disk fails.</p>
       </div>
     </section>
   </div>

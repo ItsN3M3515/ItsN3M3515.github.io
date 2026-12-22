@@ -34,6 +34,8 @@ After changing a file in `assets/`, run `python3 tools/stamp.py`. It puts the ne
 | `falling-asleep.html`, `waking-up.html`, `midnight-backup.html` | One scene per action |
 | `incidents.html`, `results.html` | Faults with their fixes, and measured results |
 | `ai-agents.html` | How AI agents work in the home lab |
+| `dashboard.html` | Walkthrough of the home lab dashboard |
+| `minecraft.html` | Walkthrough of the Minecraft server platform |
 | `assets/scene.js`, `assets/scene.css` | The player and the drawings, shared by all scenes |
 | `test/`, `tools/` | Checks, local preview, file versions |
 

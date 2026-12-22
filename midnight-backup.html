@@ -7,7 +7,7 @@
 <meta name="description" content="A nightly backup on a server that sleeps: hardware clock wake, restic snapshot, encrypted off-site copy and a desktop PC woken to keep a third one.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f3643aed">
+<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
 <script src="assets/scene.js?v=6117885e" defer></script>
 </head>
 <body class="deck">
@@ -91,8 +91,8 @@
       </svg>
       <div class="explain">
         <h2>Midnight alarm</h2>
-        <p>Ark’s hardware clock wakes it at 00:00, Bogotá time. Jobs wait 3 minutes after a wake, so that the network is ready.</p>
-        <p>If Ark is off at midnight, the backup is not lost: a script checks every minute whether today’s has run. These steps follow Ark’s log of 21 December 2026.</p>
+        <p>An RTC alarm resumes Ark at 00:00, Bogotá time. Jobs wait 180 seconds after a resume, so that the network is ready.</p>
+        <p>If Ark is off at midnight, the backup is not lost: a catch-up script checks every minute whether today’s has run. These steps follow Ark’s log of 21 December 2026.</p>
       </div>
     </section>
     <section class="panel">
@@ -118,8 +118,8 @@
       </svg>
       <div class="explain">
         <h2>Git stopped</h2>
-        <p>Ark hosts a private Git server, Forgejo. A copy made while it writes could catch the database halfway, so the script stops it first. That night it was down for 12 seconds.</p>
-        <p>The script starts it again even if the copy fails. Then it opens the copy: if a repository or the database is missing, the backup stops and sends a phone alert.</p>
+        <p>Ark hosts a private Git server, Forgejo. A dump made during a write could be inconsistent, with the database at one moment and the repositories at another. So the script stops the service first. That night it was down for 12 seconds.</p>
+        <p>It starts Forgejo again even if the dump fails, then opens the archive: if a repository or the SQL file is missing, the run aborts with a phone alert.</p>
       </div>
     </section>
     <section class="panel">
@@ -137,8 +137,8 @@
       </svg>
       <div class="explain">
         <h2>Snapshot</h2>
-        <p>The tool is restic. It cuts files into blocks, names each block by its SHA-256 hash, and stores only the blocks it does not have. That night added about 15 MB.</p>
-        <p>Each snapshot is small, but any of them can be restored in full. Ark keeps 14 daily, 8 weekly and 3 monthly ones, all encrypted.</p>
+        <p>The tool is restic. It splits files into content-defined chunks, names each by its SHA-256 hash, and stores only new ones. The dump is a plain tar, because compression would hide the unchanged parts. That night added about 15 MB.</p>
+        <p>Any snapshot can be restored in full. Ark keeps 14 daily, 8 weekly and 3 monthly ones, all encrypted.</p>
       </div>
     </section>
     <section class="panel">
@@ -159,8 +159,8 @@
       </svg>
       <div class="explain">
         <h2>Off-site copy</h2>
-        <p>The snapshot also goes to Google Drive, in case every computer at home is lost. Ark sends only the blocks that Drive does not have, and encrypts them first, so Google cannot read them. This took 46 seconds.</p>
-        <p>An upload without errors proves little: it may have sent only old snapshots. So the script asks Drive for its list and looks for tonight’s. Only then does it count as a success.</p>
+        <p><code>restic copy</code> sends the snapshot to a second repository on Google Drive. Both split files the same way, so only missing chunks are uploaded, already encrypted. This took 46 seconds.</p>
+        <p>Exit code 0 proves little: it may have copied only old snapshots. So the script lists Drive’s snapshots and looks for tonight’s ID. Only then does it count as a success.</p>
       </div>
     </section>
     <section class="panel">
@@ -183,7 +183,7 @@
       <div class="explain">
         <h2>Second try</h2>
         <p>The third copy goes to Powerstation, a desktop PC that is off. Ark sends it a Wake-on-LAN packet. That night, 5 minutes passed without an answer.</p>
-        <p>Ark tries once more, 10 minutes after the first packet. This time Powerstation was online in 42 seconds. The log does not show why the first try failed. If both fail, Ark sends a phone alert.</p>
+        <p>Ark retries once, 10 minutes after the first packet. This time Powerstation was online in 42 seconds. The log does not show why the first try failed. If both fail, Ark sends a phone alert.</p>
       </div>
     </section>
     <section class="panel open">
@@ -199,7 +199,7 @@
       </svg>
       <div class="explain">
         <h2>Three copies</h2>
-        <p>Powerstation fetches the backup itself, with a key that can only read, into a repository of its own. Ark has no key that can delete it. The transfer took 5 seconds.</p>
+        <p>Powerstation pulls the backup over read-only SFTP, then copies it into its own restic repository with its own password. Ark holds no key that can delete it. The transfer took 5 seconds.</p>
         <p>It reports success only if the newest snapshot is under 49 hours old. After 30 idle minutes, Ark suspends and Powerstation powers off.</p>
       </div>
     </section>
@@ -212,7 +212,8 @@
       </dl>
       <div class="explain">
         <h2>Google Drive</h2>
-        <p>The test restored 5,544 files from Drive and again from Powerstation. Every SHA-256 hash matched Ark’s snapshot. The Git repositories and the database were checked too.</p>
+        <p>A backup I have never restored is only a hope. So I restored 5,544 files from Drive and again from Powerstation, and every SHA-256 hash matched Ark’s snapshot.</p>
+        <p>The Git repositories passed <code>git fsck</code>, and the database was imported and checked.</p>
       </div>
     </section>
     <section class="panel about" id="about-ark">
@@ -224,8 +225,8 @@
       </dl>
       <div class="explain">
         <h2>Ark</h2>
-        <p>While a backup runs, the idle guard counts Ark as busy, so it cannot fall asleep halfway.</p>
-        <p>The backup contains secrets, such as the server’s own keys. That is why every copy is encrypted, and why the unencrypted Git dump is deleted at the end of each run, even a failed one.</p>
+        <p>While a backup runs, the idle guard sees its process and counts Ark as busy, so it cannot suspend halfway. A file lock stops a second run from starting.</p>
+        <p>The backup contains secrets, such as the server’s own keys. So every copy is encrypted, and an exit trap deletes the plain dump at the end of each run, even a failed one.</p>
       </div>
     </section>
     <section class="panel about" id="about-powerstation">
@@ -238,7 +239,7 @@
       <div class="explain">
         <h2>Powerstation</h2>
         <p>If it is already on, Ark sends no packet and only starts the transfer, as on 20 December.</p>
-        <p>Its shutdown script sets the next start to Linux, so a wake does not end up in Windows. Ark can only start a few fixed tasks on it, not run commands of its own.</p>
+        <p>Its shutdown script sets the next boot entry to Linux, so a wake does not end up in Windows. Ark’s SSH key can only start a few fixed tasks on it, not open a shell.</p>
       </div>
     </section>
   </div>

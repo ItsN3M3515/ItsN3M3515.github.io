@@ -7,7 +7,7 @@
 <meta name="description" content="Measured results of servers that sleep: time asleep, wake times, wake tests, restores, code tests, and what is still open.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f3643aed">
+<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
 <script src="assets/scene.js?v=6117885e" defer></script>
 </head>
 <body class="deck">
@@ -95,8 +95,8 @@
       </svg>
       <div class="explain">
         <h2>Time asleep</h2>
-        <p>Ark slept for 45.9 of 56.5 hours, from its start on 19 December 2026 until the night of the 21st. The thick bars are the hours it was awake: for work, or for the midnight backup.</p>
-        <p>It fell asleep six times, each time after 30 minutes without activity. The longest sleep was 19 hours. This is one weekend and a Monday, not a yearly average.</p>
+        <p>Ark was suspended for 45.9 of 56.5 hours, from its boot on 19 December 2026 until the night of the 21st. The thick bars are the hours it was awake: for work, or for the midnight backup.</p>
+        <p>It suspended six times, each time after 30 minutes without activity. The longest sleep was 19 hours. This is one weekend and a Monday, not a yearly average.</p>
       </div>
     </section>
     <section class="panel">
@@ -116,8 +116,8 @@
       </svg>
       <div class="explain">
         <h2>Wake times</h2>
-        <p>Each bar runs from the Wake-on-LAN packet until the machine answers. Ark is only suspended: its memory keeps power, so it continues where it stopped. Atlas and Powerstation are fully off and have to start from the beginning.</p>
-        <p>Each figure is one real wake, at home. From outside, the request first waits until Spark collects it: on the first try that took 30 seconds in all for Ark and 71 for Atlas.</p>
+        <p>Each bar runs from the Wake-on-LAN packet until the machine answers. Ark resumes from RAM (ACPI S3), so it continues where it stopped. Atlas and Powerstation are powered off (S5) and do a cold boot.</p>
+        <p>Each figure is one real wake, at home. From outside, the command first waits until Spark polls the relay: on the first try that took 30 seconds in all for Ark and 71 for Atlas.</p>
       </div>
     </section>
     <section class="panel">
@@ -134,8 +134,8 @@
       </svg>
       <div class="explain">
         <h2>Wake tests</h2>
-        <p>In September 2026 Spark woke Ark 7 times out of 7 and Atlas 8 out of 8. Three wakes of each came through the internet, one of them over mobile data.</p>
-        <p>In November it failed three times in a few days. Ark was fine: Spark itself was off the network. It was powered from a USB port on Ark. On a wall charger it answered again, and woke Ark in a test the same night. Why it stopped is not proven.</p>
+        <p>In September 2026 Spark woke Ark 7 times out of 7 and Atlas 8 out of 8. Three wakes of each came through the internet relay, one of them over mobile data.</p>
+        <p>In November it failed three times in a few days. Ark was fine: Spark itself was off the network. It was powered from a USB port on Ark. On a wall charger it answered again, and woke Ark in a test the same night. The root cause is not proven.</p>
       </div>
     </section>
     <section class="panel">
@@ -147,8 +147,8 @@
       </svg>
       <div class="explain">
         <h2>Restore</h2>
-        <p>A backup counts only once it has been restored. On 10 December 2026 the same snapshot was restored twice, from Google Drive and from Powerstation. Every file matched the original by its SHA-256 hash.</p>
-        <p>A new backup is made every night. On 21 December all three copies, on Ark, Google Drive and Powerstation, were ready by 00:16.</p>
+        <p>A backup counts only once it has been restored. On 10 December 2026 I restored the same restic snapshot twice, from Google Drive and from Powerstation. Every file matched the original by its SHA-256 hash.</p>
+        <p>A new snapshot is made every night. On 21 December all three repositories, on Ark, Google Drive and Powerstation, were up to date by 00:16.</p>
       </div>
     </section>
     <section class="panel">
@@ -162,8 +162,8 @@
       </svg>
       <div class="explain">
         <h2>Code tests</h2>
-        <p>The idle guard decides when a server may switch off, so its tests look for wrong decisions: a request that never ends, a check that hangs, a state it cannot read. When in doubt, the server stays on.</p>
-        <p>Spark’s tests run its code on a simulated board, with false, repeated and expired messages. A simulation cannot show a loose cable or a dead USB port, so wakes are also tested on the real machines.</p>
+        <p>The idle guard decides when a server may switch off, so its tests look for wrong decisions: a hold that never expires, a check that hangs, a state it cannot read. When in doubt, the expected answer is “busy”.</p>
+        <p>Spark’s tests run its firmware on a simulated board, with forged, replayed and expired messages. A simulation cannot show a loose cable or a dead USB port, so I also test wakes on the real machines.</p>
       </div>
     </section>
     <section class="panel">
@@ -175,7 +175,7 @@
       <div class="explain">
         <h2>Still open</h2>
         <p>Asleep for 81% of the time does not mean 81% less electricity. That needs a power meter at the plug: one week with sleep, one week without.</p>
-        <p>If Atlas is switched off by force, Spark cannot wake it, and someone has to press its button. The likely reason is that the system prepares the network card for waking during a normal shutdown. A power cut may do the same, but has not been tested.</p>
+        <p>If Atlas is switched off by force, Spark cannot wake it, and someone has to press its button. The likely reason is that Linux arms the network card for Wake-on-LAN during a clean shutdown. A power cut may do the same, but has not been tested.</p>
       </div>
     </section>
     <section class="panel about" id="about-ark">
@@ -187,8 +187,8 @@
       </dl>
       <div class="explain">
         <h2>Ark</h2>
-        <p>The time asleep comes from Linux itself. It has one clock that stops during suspend and one that does not. The difference is the time asleep.</p>
-        <p>Ark’s own log agrees. It writes a line at least every few minutes while awake, and the six gaps add up to the same 45.9 hours.</p>
+        <p>The time asleep comes from two kernel clocks. <code>CLOCK_MONOTONIC</code> stops during suspend and <code>CLOCK_BOOTTIME</code> does not. The difference is the time asleep.</p>
+        <p>The system log agrees. It has a line at least every few minutes while Ark is awake, and the six gaps add up to the same 45.9 hours.</p>
       </div>
     </section>
     <section class="panel about" id="about-spark">
@@ -200,8 +200,8 @@
       </dl>
       <div class="explain">
         <h2>Spark</h2>
-        <p>Spark is the only machine that is always on, and there is no spare. When it is off the network, nobody can wake a server on request.</p>
-        <p>Ark has a second way: an alarm in its own clock wakes it every midnight, without Spark.</p>
+        <p>Spark is the only machine that is always on, and it is a single point of failure. When it is off the network, nobody can wake a server on request from outside.</p>
+        <p>Ark has a second way: an RTC alarm resumes it every midnight, without Spark.</p>
       </div>
     </section>
     <section class="panel about" id="about-atlas">
@@ -213,8 +213,8 @@
       </dl>
       <div class="explain">
         <h2>Atlas</h2>
-        <p>On 8 November 2026 Atlas was switched off by force, as a test. Spark sent the packet, but Atlas did not answer for 5 minutes, until its button was pressed.</p>
-        <p>After a normal shutdown on the same day, it woke in 48 seconds. The time in the drawing, 46 seconds, was measured on 1 December.</p>
+        <p>On 8 November 2026 I switched Atlas off by force, as a test. Spark sent the packet, but Atlas did not answer for 5 minutes, until I pressed its button.</p>
+        <p>After a clean shutdown on the same day, it woke in 48 seconds. The time in the drawing, 46 seconds, was measured on 1 December.</p>
       </div>
     </section>
   </div>

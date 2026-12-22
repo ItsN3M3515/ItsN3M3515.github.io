@@ -7,7 +7,7 @@
 <meta name="description" content="Five real faults in servers that sleep: missed jobs, a lost VPN, a clock that wraps, a stale keep-awake request and a blocked wake button.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f3643aed">
+<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
 <script src="assets/scene.js?v=6117885e" defer></script>
 </head>
 <body class="deck">
@@ -88,8 +88,8 @@
       </svg>
       <div class="explain">
         <h2>Jobs missed</h2>
-        <p>Ark’s log disk was full and backups were missing. The scheduler, cron, was set to run both jobs at 02:00 UTC. Ark was asleep at that hour, and cron does not go back to jobs it missed.</p>
-        <p>Now a script checks every minute for overdue jobs, and runs them 3 minutes after a wake. Its first run made a new backup and took the log disk from 24% to 5%. The disk had been cleared by hand the day before.</p>
+        <p>Ark’s log disk was full and backups were missing. Cron had both jobs at 02:00 UTC. Ark was suspended at that hour, and this cron does not replay missed jobs.</p>
+        <p>Now a catch-up script runs every minute, detects a resume from the kernel’s suspend counter, and starts overdue jobs 180 seconds later. Its first run made a new backup and took the log disk from 24% to 5%. I had cleared the disk by hand the day before.</p>
       </div>
     </section>
     <section class="panel">
@@ -109,8 +109,8 @@
       </svg>
       <div class="explain">
         <h2>VPN lost</h2>
-        <p>On 27 October 2026 Ark woke normally. About 2 minutes later its VPN, Tailscale, lost its control server, so other devices saw Ark as offline. One check right after waking would have missed it.</p>
-        <p>So a watcher checks every 20 seconds. After 4 failures in a row it restarts Tailscale, but only if the control server can be reached: an internet outage causes no restarts. Ark was back 83 seconds after the first failed check.</p>
+        <p>On 27 October 2026 Ark resumed normally. About 2 minutes later its VPN client, Tailscale, lost its control server: the daemon said “running”, but other devices saw Ark as offline. One check right after the resume would have missed it.</p>
+        <p>So a watcher reads the status every 20 seconds. After 4 failures in a row it restarts the daemon, but only if the control server answers over HTTPS: an internet outage causes no restarts. Ark was back 83 seconds after the first failed check.</p>
       </div>
     </section>
     <section class="panel">
@@ -127,8 +127,8 @@
       </svg>
       <div class="explain">
         <h2>Wake refused</h2>
-        <p>Spark refused to wake Atlas: “wake cooldown”, a limit that should last 10 seconds. It also showed an uptime of minus 5 days. In MicroPython the millisecond counter goes back to zero every 12.4 days, and a difference over 6.2 days comes out wrong.</p>
-        <p>The new clock adds up the small steps between readings, so it never goes back. In a simulation, a wake 7 days later is accepted, and a second one within 10 seconds is still refused.</p>
+        <p>Spark refused to wake Atlas: “wake cooldown”, a limit of 10 seconds. It also showed an uptime of minus 5 days. In MicroPython, <code>ticks_ms()</code> wraps every 2<sup>30</sup> ms, or 12.4 days, and <code>ticks_diff()</code> is wrong beyond half of that.</p>
+        <p>The new clock accumulates the small differences between readings, so it never goes back. In a simulation, a wake 7 days later is accepted, and a second one within 10 seconds is still refused.</p>
       </div>
     </section>
     <section class="panel">
@@ -150,8 +150,8 @@
       </svg>
       <div class="explain">
         <h2>Atlas stayed on</h2>
-        <p>A computer can ask Atlas to stay awake, for up to 12 hours. The desktop had made such a request and then restarted. The request was saved on disk, so the desktop kept renewing it, although the work had ended.</p>
-        <p>Now each request stores the ID of the boot that made it, and ends when that computer restarts. Nine tests cover this. After the fix, Atlas powered off by itself, 30 minutes and 43 seconds after its idle count began.</p>
+        <p>A machine can hold Atlas awake for up to 12 hours. The desktop had taken a hold and then restarted. The hold was saved on disk, so a timer kept renewing it, although the session had ended.</p>
+        <p>Now each hold stores the kernel’s boot ID, and ends when that machine restarts. Nine tests cover this. After the fix, Atlas powered off by itself, 30 minutes and 43 seconds after its idle count began.</p>
       </div>
     </section>
     <section class="panel open">
@@ -169,8 +169,8 @@
       </svg>
       <div class="explain">
         <h2>Wake button blocked</h2>
-        <p>In December 2026 the dashboard’s Wake button failed and said to check the internet, which was fine. The message service, ntfy.sh, had begun to refuse posts from web pages: it answered 403 to any with an Origin header, which browsers add.</p>
-        <p>Now a small Cloudflare Worker passes the message on without that header. It accepts only the dashboard’s address and stores nothing. Spark answered the first request sent through it, a pairing, in 10 seconds. The button now shows the real error too.</p>
+        <p>In December 2026 the dashboard’s Wake button failed and said to check the internet, which was fine. The relay service, ntfy.sh, had begun to answer 403 to any POST with an <code>Origin</code> header, which browsers always add.</p>
+        <p>Now a small Cloudflare Worker forwards the message without that header. It accepts only the dashboard’s origin and stores nothing. Spark answered the first request sent through it, a pairing, in 10 seconds. The button now shows the real error too.</p>
       </div>
     </section>
     <section class="panel about" id="about-ark">
@@ -182,8 +182,8 @@
       </dl>
       <div class="explain">
         <h2>Ark</h2>
-        <p>The first version of the script ran a daily job once 24 hours had passed. If the last run was in the afternoon, the midnight wake came too early and that night had no backup. Now it runs once per calendar day.</p>
-        <p>A lock stops a second run from starting while one is still working.</p>
+        <p>The first catch-up script ran a daily job once 24 hours had passed. If the last run was in the afternoon, the midnight wake came too early and that night had no backup. Now the condition is one run per calendar day, in Bogotá time.</p>
+        <p>A non-blocking <code>flock</code> stops a second run from starting while one is still working.</p>
       </div>
     </section>
     <section class="panel about" id="about-spark">
@@ -195,7 +195,7 @@
       </dl>
       <div class="explain">
         <h2>Spark</h2>
-        <p>The cooldown was only the visible part. The same counter also timed the Wi-Fi reconnection and the single-use codes for requests at home. All of them now use the new clock.</p>
+        <p>The cooldown was only the visible symptom. The same counter also timed the Wi-Fi reconnection and the single-use nonces for requests at home. All of them now use the new clock.</p>
         <p>On the real board, a second wake right after the first was refused, and a third 11 seconds later was accepted.</p>
       </div>
     </section>
@@ -208,8 +208,8 @@
       </dl>
       <div class="explain">
         <h2>Atlas</h2>
-        <p>Before it powers off, the idle guard stops the virtual machines. If one does not stop, Atlas stays on.</p>
-        <p>The guard has a limit of its own as well: it ignores any request written more than a day ago, whatever end time it carries. A mistake on another computer cannot keep Atlas on for days.</p>
+        <p>Before it powers off, the idle guard shuts down the Proxmox guests. If one does not stop, the power-off is aborted.</p>
+        <p>The guard has a limit of its own as well: it ignores any hold written more than a day ago, whatever expiry it carries. A bug on another machine cannot keep Atlas on for days.</p>
       </div>
     </section>
   </div>

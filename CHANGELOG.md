@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Walkthroughs of the dashboard and the Minecraft server platform, as scenes on this site instead of links to GitHub wikis.
+- Explanations on every page rewritten in technical language: each step names its mechanism.
+- The Minecraft project links to its latest release instead of a fixed version.
+
 ## 1.1.0
 
 - New home page: the same player as the project pages, with one step and one drawing per project.

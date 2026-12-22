@@ -7,7 +7,7 @@
 <meta name="description" content="Pablo Tamayo. Infrastructure, DevOps and security projects.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f3643aed">
+<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
 <script src="assets/scene.js?v=6117885e" defer></script>
 </head>
 <body class="deck">
@@ -41,7 +41,7 @@
       </button></li>
       <li><button type="button">
         <svg viewBox="32 6 130 100" aria-hidden="true"><path d="M80 8l46 24v48l-46 24-46-24V32z"/><path d="M34 32l46 24 46-24M80 56v48"/><path d="M34 46l9 5v8l10 5v-8l9 5v9l9 4v-7l9 4M126 46l-9 5v8l-10 5v-8l-9 5v9l-9 4v-7l-9 4"/></svg>
-        <span>Minecraft</span><small>Released v1.2.1</small>
+        <span>Minecraft</span><small>In use since December 2026</small>
       </button></li>
     </ol>
   </div>
@@ -60,8 +60,8 @@
       <div class="explain">
         <h2>Servers that sleep and wake on demand</h2>
         <p class="facts">Linux, Proxmox, Python, MicroPython, ESP32</p>
-        <p>Three home computers switch themselves off when nobody needs them. A signed command from my laptop brings each one back, also from outside, and the router has no open port.</p>
-        <p>The case study shows how they fall asleep, how they wake, the nightly backup, and the five faults I had to fix.</p>
+        <p>Three Linux machines suspend or power off when idle. An HMAC-signed command to an ESP32 brings each one back with Wake-on-LAN, also from outside, with no inbound port open on the router.</p>
+        <p>The case study follows the idle guard, the wake path, the nightly restic backup, and five faults from first symptom to tested fix.</p>
         <nav class="actions" aria-label="Servers that sleep and wake on demand"><a class="tab" href="sleep-wake.html">Open case study</a></nav>
       </div>
     </section>
@@ -84,8 +84,8 @@
       <div class="explain">
         <h2>A home lab run with AI agents</h2>
         <p class="facts">Claude, Codex, Obsidian, Forgejo, Git hooks</p>
-        <p>Claude and Codex write most of the code and notes. I choose the work, set the rules and approve anything public. Since 15 November 2026 every commit names who made it.</p>
-        <p>They share one set of notes, and Git refuses a commit with a password or without a name. The numbers are from 22 December 2026.</p>
+        <p>Claude and Codex write most of the code and notes. I choose the work, set the rules and approve anything public. Since 15 November 2026 every commit carries a trailer naming its author.</p>
+        <p>Their shared memory is a Git repository of Markdown. Hooks reject a commit that contains a secret, a script that does not parse, or no author. Figures are from 22 December 2026.</p>
         <nav class="actions" aria-label="A home lab run with AI agents"><a class="tab" href="ai-agents.html">See how it works</a><a class="tab" href="https://github.com/ItsN3M3515/ItsN3M3515.github.io">Source of this site</a></nav>
       </div>
     </section>
@@ -104,9 +104,9 @@
       <div class="explain">
         <h2>Home lab dashboard</h2>
         <p class="facts">Go, JavaScript, Python, GitHub Pages</p>
-        <p>One page shows every machine, backup and service, and lets me wake machines and restart services. The public copy looks the same, but its buttons do nothing and private values are hidden.</p>
-        <p>My server sends a new copy every 15 minutes while it is awake. When it sleeps, the page says how old the copy is.</p>
-        <nav class="actions" aria-label="Home lab dashboard"><a class="tab" href="https://itsn3m3515.github.io/homelab-dashboard/">Open live copy</a><a class="tab" href="https://github.com/ItsN3M3515/homelab-dashboard/wiki">Wiki</a></nav>
+        <p>A single Go binary, standard library only, polls every machine, backup and service, and runs a fixed set of actions. The public copy is static: a field allowlist and a leak scan decide what leaves my network.</p>
+        <p>A cron job publishes a new snapshot every 15 minutes while the server is awake. When it sleeps, the page shows the snapshot’s age.</p>
+        <nav class="actions" aria-label="Home lab dashboard"><a class="tab" href="dashboard.html">Walkthrough</a><a class="tab" href="https://itsn3m3515.github.io/homelab-dashboard/">Open live copy</a></nav>
       </div>
     </section>
     <section class="panel">
@@ -120,9 +120,9 @@
       <div class="explain">
         <h2>Minecraft server platform</h2>
         <p class="facts">JavaScript, Node tests, GitHub Actions</p>
-        <p>Friends can start a sleeping server from a website without access to the machine. Stopping it is harder: someone else may still be playing.</p>
-        <p>So the server decides from the role and the player count, and an unknown count is never treated as empty. The public version runs offline and has 20 tests.</p>
-        <nav class="actions" aria-label="Minecraft server platform"><a class="tab" href="https://github.com/ItsN3M3515/minecraft-server-platform/wiki/Walkthrough">Walkthrough</a><a class="tab" href="https://github.com/ItsN3M3515/minecraft-server-platform/releases/tag/v1.2.1">Release</a></nav>
+        <p>Friends start a sleeping server from a Cloudflare Worker, without access to the machine. Stopping it is harder: someone else may still be playing.</p>
+        <p>So the server authorises by role and by a fresh player count, and an unknown count never means empty. The public version runs offline and has 20 automated tests.</p>
+        <nav class="actions" aria-label="Minecraft server platform"><a class="tab" href="minecraft.html">Walkthrough</a><a class="tab" href="https://github.com/ItsN3M3515/minecraft-server-platform/releases/latest">Latest release</a></nav>
       </div>
     </section>
   </div>

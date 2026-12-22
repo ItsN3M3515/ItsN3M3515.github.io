@@ -7,7 +7,7 @@
 <meta name="description" content="How a Linux server decides that it is idle and suspends itself: holds, checks every minute, a hardware clock alarm and ACPI S3.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f3643aed">
+<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
 <script src="assets/scene.js?v=6117885e" defer></script>
 </head>
 <body class="deck">
@@ -93,8 +93,8 @@
       </svg>
       <div class="explain">
         <h2>Held awake</h2>
-        <p>A computer that is working with Ark asks it to stay on. That request, a hold, lasts 15 minutes and is renewed every 5.</p>
-        <p>Ark does not count on a goodbye, because a crashed laptop could never send one. The renewals stop, and the last hold runs out by itself.</p>
+        <p>A machine that is working with Ark takes out a hold: a lease with an expiry time. It lasts 15 minutes and is renewed every 5.</p>
+        <p>Ark does not count on an explicit release, because a crashed laptop could never send one. The renewals stop, and the last lease expires by itself.</p>
       </div>
     </section>
     <section class="panel">
@@ -116,8 +116,8 @@
       </svg>
       <div class="explain">
         <h2>Idle checks</h2>
-        <p>Cron runs the idle guard, a Python script, every minute. It looks for reasons to stay on: a hold, an open terminal, connections to Git or the dashboard, backups, updates, unfinished file sync or a load above 1.5.</p>
-        <p>It also checks the network. Ark only falls asleep by itself on its home cable, because Wake-on-LAN needs that cable to bring it back.</p>
+        <p>Cron runs the idle guard, a Python script, every minute. It looks for holds, processes on a terminal, established TCP connections to Git or the dashboard, backup and package processes, pending Syncthing files, and a load average above 1.5.</p>
+        <p>It also checks the cable, address and route. Ark only suspends by itself on its home Ethernet, because Wake-on-LAN needs that link to bring it back.</p>
       </div>
     </section>
     <section class="panel">
@@ -137,8 +137,8 @@
       </svg>
       <div class="explain">
         <h2>No answer</h2>
-        <p>Any check can fail. File sync may not answer, or a file may be unreadable. The guard counts that as a reason to stay on, never as “nothing found”, and the 30-minute count starts again.</p>
-        <p>The two mistakes do not cost the same. Staying on by mistake wastes some power. Sleeping by mistake can interrupt a backup.</p>
+        <p>Any check can fail: the Syncthing API may time out, or a file may be unreadable. The guard treats an exception as busy, never as “nothing found”, and the 30-minute count starts again.</p>
+        <p>I chose that because the two errors do not cost the same. A false busy wastes some power. A false idle can interrupt a backup.</p>
       </div>
     </section>
     <section class="panel">
@@ -155,8 +155,8 @@
       </svg>
       <div class="explain">
         <h2>30 idle minutes</h2>
-        <p>One quiet minute is not enough. Ark needs 30 in a row, and one busy check starts the count again. After waking it also stays on for at least 30 minutes.</p>
-        <p>These times are from Ark’s log of 20 December 2026: quiet at 16:06, suspended at 16:36.</p>
+        <p>One quiet minute is not enough. Ark needs 30 in a row, and one busy check resets the count. After a boot or a resume it also stays on for at least 30 minutes, so it cannot flap.</p>
+        <p>These times are from Ark’s system log of 20 December 2026: idle at 16:06, suspended at 16:36.</p>
       </div>
     </section>
     <section class="panel">
@@ -171,8 +171,8 @@
       </svg>
       <div class="explain">
         <h2>Alarm set</h2>
-        <p>First, Ark sets an alarm in its hardware clock, which keeps running during sleep. It wakes Ark at midnight, Bogotá time, for the nightly backups.</p>
-        <p>Then <code>sync</code> writes unsaved data to disk, in case the power fails during the night. Last, the guard writes <code>mem</code> to <code>/sys/power/state</code>.</p>
+        <p>First, the guard writes midnight, Bogotá time, to the real-time clock’s <code>wakealarm</code> file. That clock keeps running during sleep and will resume Ark for the nightly backups.</p>
+        <p>Then <code>sync</code> flushes dirty pages to disk, in case the power fails during the night. Last, the guard writes <code>mem</code> to <code>/sys/power/state</code>.</p>
       </div>
     </section>
     <section class="panel open">
@@ -197,8 +197,8 @@
       </svg>
       <div class="explain">
         <h2>Asleep</h2>
-        <p>This is ACPI S3, suspend to RAM. Memory keeps its power, so every program continues where it stopped.</p>
-        <p>A full power-off would save more, but it also cuts power to Ark’s USB network card, and then no wake packet can arrive. Atlas, the larger server, can still be woken when off, so it shuts down completely.</p>
+        <p>This is ACPI S3, suspend to RAM. Memory stays powered, so every process continues where it stopped.</p>
+        <p>A full power-off (S5) would save more, but it also cuts power to Ark’s USB network adapter, and then no wake packet can arrive. Atlas has a built-in card that stays armed in S5, so it shuts down completely.</p>
       </div>
     </section>
     <section class="panel about" id="about-laptop">
@@ -210,8 +210,8 @@
       </dl>
       <div class="explain">
         <h2>Laptop</h2>
-        <p>The 12-hour limit is for a laptop left open. Without it, a forgotten session would keep Ark on for days.</p>
-        <p><code>spark sleep ark</code> skips the 30-minute wait but runs the same activity checks. If Ark is busy, it refuses and says why.</p>
+        <p>Renewals stop after 12 hours. Without that limit, a laptop left open would keep Ark on for days.</p>
+        <p><code>spark sleep ark</code> skips the 30-minute wait but runs the same activity checks. If Ark is busy, it refuses and returns the reasons.</p>
       </div>
     </section>
     <section class="panel about" id="about-ark">
@@ -224,8 +224,8 @@
       </dl>
       <div class="explain">
         <h2>Ark</h2>
-        <p>Every change between busy and idle goes to the system log with its reason, so “why was it on last night?” has an answer.</p>
-        <p>Atlas runs the same guard with other settings. It stops its virtual machines one by one, checks that none is running, and only then powers off.</p>
+        <p>Every transition between busy and idle goes to syslog with its reason, so “why was it on last night?” has an answer.</p>
+        <p>Atlas runs the same guard with another JSON config. It shuts down its Proxmox guests, asks the live API whether any still runs, and only then powers off. The guard has 41 tests.</p>
       </div>
     </section>
     <section class="panel about" id="about-spark">
@@ -238,8 +238,8 @@
       </dl>
       <div class="explain">
         <h2>Spark</h2>
-        <p>Spark takes no part in the decision to sleep. It is the way back: a small board that stays on, so that the server does not have to.</p>
-        <p>Ark’s USB port keeps its power during suspend, so Spark keeps running. After a full power-off it would not, which is another reason to suspend.</p>
+        <p>Spark takes no part in the decision to sleep. It is the way back: a microcontroller that stays on, so that the server does not have to.</p>
+        <p>Ark’s USB port keeps its power in S3, so Spark keeps running. In S5 it would not, which is another reason to suspend.</p>
       </div>
     </section>
   </div>

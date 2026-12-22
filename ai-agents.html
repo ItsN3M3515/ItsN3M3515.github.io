@@ -7,7 +7,7 @@
 <meta name="description" content="How Claude and Codex work on a home lab: shared notes in Obsidian, private Git on Forgejo, approvals and commit checks. Pablo Tamayo.">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f3643aed">
+<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
 <script src="assets/scene.js?v=6117885e" defer></script>
 </head>
 <body class="deck">
@@ -76,7 +76,7 @@
       </svg>
       <div class="explain">
         <h2>Up to date first</h2>
-        <p>Before an agent reads or changes anything, one command wakes the main server, waits for file sync, fetches every Git repository and looks for conflicting edits. If something is wrong, the agent stops.</p>
+        <p>Before an agent reads or changes anything, <code>session-start</code> wakes the main server, waits until Syncthing is in sync, fetches every Git repository and lists conflict copies. A non-zero exit code means the agent must stop.</p>
         <p>This began with a mistake. On 27 October 2026 the server was asleep, so an agent planned from notes that were a day old and rebuilt a fix that was already in use.</p>
       </div>
     </section>
@@ -99,7 +99,7 @@
       </svg>
       <div class="explain">
         <h2>Shared notes</h2>
-        <p>An agent does not remember the previous conversation. The vault is its memory: plain text notes that I open in Obsidian and the agents read as files. Every session starts with the rules, the task board and the note of the machine it is about.</p>
+        <p>A language model does not remember the previous session. The vault is its memory: Markdown files that I open in Obsidian and the agents read from disk. Every session loads the rules, the task board and the note of the machine it is about.</p>
         <p>It ends by writing back. Each fact has one note that owns it, and each session leaves its own log, so Codex can continue where Claude stopped.</p>
       </div>
     </section>
@@ -121,8 +121,8 @@
       </svg>
       <div class="explain">
         <h2>Who decides</h2>
-        <p>I choose the work and set the rules. Agents edit, test and commit without asking, because Git can take every one of those steps back.</p>
-        <p>A dashboard release also goes out by itself once its tests pass, and the previous version returns if the new one does not answer. Settings, permissions, firmware and anything public wait for my yes.</p>
+        <p>I choose the work and set the rules. Agents edit, test and commit without asking, because Git can revert every one of those steps.</p>
+        <p>A dashboard release also deploys by itself once its tests pass, and rolls back if the new version fails its health check. Settings, permissions, firmware and anything public wait for my yes.</p>
       </div>
     </section>
     <section class="panel">
@@ -140,8 +140,8 @@
       </svg>
       <div class="explain">
         <h2>Commit checks</h2>
-        <p>Git runs three checks before it saves a commit. It searches for passwords and keys, checks that scripts can be read by their language, and looks for the line that names the agent.</p>
-        <p>The third check came later. On 16 November 2026 one commit went in without a name, although the written rule was a day old. A written rule can be missed; a refused commit cannot.</p>
+        <p>Git hooks run three checks before a commit exists. <code>gitleaks</code> scans the staged changes for secrets, each script must parse in its own language, and the message must end with an <code>Agent:</code> trailer.</p>
+        <p>The third check came later. On 16 November 2026 one commit went in without a name, although the written rule was a day old. An agent can miss a written rule; it cannot miss a rejected commit.</p>
       </div>
     </section>
     <section class="panel">
@@ -162,7 +162,7 @@
       </svg>
       <div class="explain">
         <h2>Signed work</h2>
-        <p>Agents write most of the code and notes, and the history says so. Since 15 November 2026 every commit names who made it. These are all commits in the notes, server settings and dashboard repositories up to 22 December 2026.</p>
+        <p>Agents write most of the code and notes, and the history says so. Since 15 November 2026 every commit names its author in a trailer. These are all commits in the notes, server settings and dashboard repositories up to 22 December 2026.</p>
         <p>My part is different: what to build, what may run, and whether the result is right on my own screen. This website was made the same way.</p>
       </div>
     </section>
@@ -182,7 +182,7 @@
       <div class="explain">
         <h2>Second look</h2>
         <p>One agent reviews the other’s work. On 9 December 2026 Claude checked fixes that Codex had written, and found the same kinds of mistake in scripts by both.</p>
-        <p>One example: a Minecraft world could be replaced while its backup was running. Now both wait for the same lock. The eight repeated mistakes became a list that every agent checks before it commits.</p>
+        <p>One was a race condition: a Minecraft world could be replaced while its backup was running. Now both take the same <code>flock</code>. The eight repeated mistakes became a checklist that every agent reads before it commits.</p>
       </div>
     </section>
     <section class="panel about" id="about-agents">
@@ -195,8 +195,8 @@
       </dl>
       <div class="explain">
         <h2>Agents</h2>
-        <p>Claude Code and Codex work in the terminal with the same files, commands and tests that I use. Both read the same rules, so I can change agent between two sessions.</p>
-        <p>What they learn from a mistake goes into those rules, not into one conversation.</p>
+        <p>Claude Code and Codex work in the terminal with the same files, commands and tests that I use. Both load the same rules file, so I can change agent between two sessions.</p>
+        <p>What they learn from a mistake goes into those rules, not into one context window.</p>
       </div>
     </section>
     <section class="panel about" id="about-vault">
@@ -210,7 +210,7 @@
       </dl>
       <div class="explain">
         <h2>Vault</h2>
-        <p>The vault holds the rules, the task board, one note per machine and one log per session. It is plain text, so it needs no special connection to an agent.</p>
+        <p>The vault holds the rules, the task board, one note per machine and one log per session. It is plain Markdown under Git, so any agent that can read files can use it, with no plugin or database.</p>
         <p>The facts on this website come from it too. When a note changes, the page that repeats the fact has to change in the same session.</p>
       </div>
     </section>
@@ -223,8 +223,8 @@
       </dl>
       <div class="explain">
         <h2>Forgejo</h2>
-        <p>Forgejo is a Git server that I run myself. It keeps every version of the notes, settings and code, with the reason for each change.</p>
-        <p>Syncthing copies files between computers but would also copy a mistake. Git can go back, and it shows who changed what.</p>
+        <p>Forgejo is a Git server that I host myself. It keeps every version of the notes, settings and code, with the reason for each change.</p>
+        <p>Syncthing replicates files between machines, and would replicate a mistake just as fast. Git can revert it, and shows who changed what.</p>
       </div>
     </section>
   </div>

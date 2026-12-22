@@ -206,6 +206,34 @@
 .agents[data-step="3"] .commits .packet { animation: travel 1.5s 3.6s cubic-bezier(.45, 0, .3, 1) both; }
 .agents[data-step="1"] .notes span, .agents[data-step="3"] .commits span { color: var(--ink); }
 
+/* Minecraft. The website on the left, Spark in the middle, Atlas on the right.
+   The parts a step is about are lit. Atlas is off until step 1. */
+:is(.minecraft, .lab) header .facts { margin-top: .25rem; }
+:is(.minecraft, .lab) .stage { --size: clamp(5.2rem, 12.5vw, 11rem); }
+:is(.minecraft, .lab) .device :is(strong, .status) { white-space: nowrap; }
+:is(.minecraft, .lab) .device svg { opacity: .4; }
+.minecraft:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .website svg,
+.minecraft[data-step="1"] .spark svg,
+.minecraft:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"]) .atlas svg { opacity: 1; }
+.minecraft .device .led { fill: var(--on); stroke: var(--on); }
+.minecraft[data-step="0"] .atlas .led { fill: var(--bg); stroke: var(--ink); }
+.minecraft[data-step="1"] .atlas svg { animation: rise .4s 5.1s both; }
+.minecraft[data-step="1"] .atlas .led { animation: lamp .2s 5.1s both; }
+.minecraft[data-step="1"] .packet { animation: travel 1.5s var(--d) cubic-bezier(.45, 0, .3, 1) both; }
+.minecraft[data-step="1"] .wire span { color: var(--ink); }
+
+/* Dashboard. The home lab on the left, the dashboard in the middle, its public
+   copy on the right. */
+.lab .board svg,
+.lab:is([data-step="0"], [data-step="1"], [data-step="2"]) .machines svg,
+.lab[data-step="4"] .public svg { opacity: 1; }
+.lab .device .led { fill: var(--on); stroke: var(--on); }
+.lab[data-step="1"] .machines .led { fill: var(--bg); stroke: var(--ink); }
+.lab[data-step="1"] .board .led { fill: var(--warn); stroke: var(--warn); animation: old-data .3s 4.2s both; }
+@keyframes old-data { from { fill: var(--on); stroke: var(--on); } }
+.lab[data-step="0"] .checks .packet, .lab[data-step="4"] .copy .packet { animation: travel 1.5s var(--d) cubic-bezier(.45, 0, .3, 1) both; }
+.lab[data-step="0"] .checks span, .lab[data-step="4"] .copy span { color: var(--ink); }
+
 /* Steps. The bar above each name fills while its text is being read. */
 .controls { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; }
 .scene .toggle { width: 6rem; border: 1px solid var(--line); font-weight: 600; }
@@ -256,6 +284,8 @@
 .explain h2 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 .8rem; }
 .explain p { max-width: 34rem; line-height: 1.6; }
 .explain p + p { margin-top: .8rem; }
+.explain p a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: .2em; }
+.explain p a:hover { text-decoration-color: var(--ink); }
 .scene code { white-space: nowrap; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
 
 /* Close-ups: one drawing per step, same lines as the machines. All scenes use
@@ -346,7 +376,7 @@
   .scene header { flex-direction: column-reverse; gap: 1rem; }
   .scene .links { display: grid; grid-template-columns: 1fr 1fr; }
   .scene .links .tab:first-child { grid-column: 1 / -1; margin: 0; }
-  .agents .links .tab:first-child { grid-column: auto; }
+  :is(.agents, .minecraft, .lab) .links .tab:first-child { grid-column: auto; }
   .packet { width: 22px; margin: -8px 0 0 -11px; }
   .device strong { font-size: 1.05rem; }
   .midnight .device strong { font-size: .9rem; } /* Powerstation is a long name */
