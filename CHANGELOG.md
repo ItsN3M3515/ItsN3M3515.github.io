@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Corrected facts: 247 tests for the Minecraft project, 142 for the sleep and wake system, 22 dashboard checks with 17 in the public copy, dates of the failed wakes, when commits began to name their author, and how a load spike counts.
+
 ## 1.2.1
 
 - Easier to read code: one stylesheet per subject and page, a player with small named functions, one shape per line in the drawings. The pages look and work the same.

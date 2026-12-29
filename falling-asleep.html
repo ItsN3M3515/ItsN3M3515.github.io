@@ -177,7 +177,7 @@
       </svg>
       <div class="explain">
         <h2>30 idle minutes</h2>
-        <p>One quiet minute is not enough. Ark needs 30 in a row, and one busy check resets the count. After a boot or a resume it also stays on for at least 30 minutes, so it cannot flap.</p>
+        <p>One quiet minute is not enough. Ark needs 30 in a row. Real activity resets the count at once; a load spike must last three checks. After a boot or a resume it also stays on for at least 30 minutes, so it cannot flap.</p>
         <p>These times are from Ark’s system log of 20 December 2026: idle at 16:06, suspended at 16:36.</p>
       </div>
     </section>
@@ -239,7 +239,7 @@
     <section class="panel about" id="about-ark">
       <dl class="rows">
         <div><dt>Idle guard</dt><dd>Python, every minute</dd></div>
-        <div><dt>Tests</dt><dd>41</dd></div>
+        <div><dt>Tests</dt><dd>50</dd></div>
         <div><dt>Idle before sleep</dt><dd>30 min</dd></div>
         <div><dt>Awake after waking</dt><dd>30 min at least</dd></div>
         <div><dt>Nightly alarm</dt><dd>00:00, Bogotá</dd></div>
@@ -247,7 +247,7 @@
       <div class="explain">
         <h2>Ark</h2>
         <p>Every transition between busy and idle goes to syslog with its reason, so “why was it on last night?” has an answer.</p>
-        <p>Atlas runs the same guard with another JSON config. It shuts down its Proxmox guests, asks the live API whether any still runs, and only then powers off. The guard has 41 tests.</p>
+        <p>Atlas runs the same guard with another JSON config. It shuts down its Proxmox guests, asks the live API whether any still runs, and only then powers off. The guard has 50 tests.</p>
       </div>
     </section>
     <section class="panel about" id="about-spark">
