@@ -1,0 +1,55 @@
+/* Minecraft. The website on the left, Spark in the middle, Atlas on the right.
+   The parts a step is about are lit. Atlas is off until step 1. */
+.minecraft header .facts {
+  margin-top: .25rem;
+}
+
+.minecraft .stage {
+  --size: clamp(5.2rem, 12.5vw, 11rem);
+}
+
+.minecraft .device :is(strong, .status) {
+  white-space: nowrap;
+}
+
+.minecraft .device svg {
+  opacity: .4;
+}
+
+.minecraft:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .website svg,
+.minecraft[data-step="1"] .spark svg,
+.minecraft:is([data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"], [data-step="5"]) .atlas svg {
+  opacity: 1;
+}
+
+.minecraft .device .led {
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.minecraft[data-step="0"] .atlas .led {
+  fill: var(--bg);
+  stroke: var(--ink);
+}
+
+.minecraft[data-step="1"] .atlas svg {
+  animation: rise .4s 5.1s both;
+}
+
+.minecraft[data-step="1"] .atlas .led {
+  animation: lamp .2s 5.1s both;
+}
+
+.minecraft[data-step="1"] .packet {
+  animation: travel 1.5s var(--d) var(--glide) both;
+}
+
+.minecraft[data-step="1"] .wire span {
+  color: var(--ink);
+}
+
+@media (max-width: 48rem) {
+  .minecraft .links .tab:first-child {
+    grid-column: auto;
+  }
+}

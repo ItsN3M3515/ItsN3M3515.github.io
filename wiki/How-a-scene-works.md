@@ -1,6 +1,15 @@
 # How a scene works
 
-Every scene page uses the same two files, `assets/scene.js` and `assets/scene.css`. The page itself only holds its drawings, texts and numbers.
+Every scene page uses the same player, `assets/scene.js`, and the same shared stylesheets. The page itself only holds its drawings, texts and numbers.
+
+| File in `assets/` | What it does |
+| --- | --- |
+| `site.css` | Colours, text, links and buttons |
+| `scene.css` | Tabs, steps and text panels |
+| `stage.css` | The machines and the wires between them |
+| `closeups.css` | The shapes of the drawing beside each text |
+| `animations.css` | Every animation, by name |
+| `scene-<page>.css` | What happens in each step of that page |
 
 ## Player
 
@@ -10,7 +19,7 @@ Every scene page uses the same two files, `assets/scene.js` and `assets/scene.cs
 - With reduced motion turned on in the system, nothing moves and the scene starts paused.
 - Without JavaScript, every step is listed below the drawing.
 
-`scene.js` writes the step number to `data-step`. The stylesheet does the rest, so a new scene needs new HTML and a few CSS rules, not new JavaScript.
+`scene.js` writes the step number to `data-step`. The stylesheets do the rest, so a new scene needs new HTML and one small stylesheet of its own, not new JavaScript.
 
 ## Drawings
 

@@ -1,0 +1,47 @@
+/* AI agents. Agents on the left, the vault in the middle, Forgejo on the right.
+   The parts a step is about are lit. */
+.agents header .facts {
+  margin-top: .25rem;
+}
+
+.agents .stage {
+  --size: clamp(5.2rem, 12.5vw, 11rem);
+}
+
+.agents .status {
+  white-space: nowrap;
+}
+
+.agents .device svg {
+  opacity: .4;
+}
+
+.agents .agent svg,
+.agents:is([data-step="0"], [data-step="1"]) .vault svg,
+.agents:is([data-step="0"], [data-step="3"], [data-step="4"], [data-step="5"]) .forge svg {
+  opacity: 1;
+}
+
+.agents .agent .led {
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.agents[data-step="1"] .notes .packet {
+  animation: travel 1.5s var(--d) var(--glide) reverse both;
+}
+
+.agents[data-step="3"] .commits .packet {
+  animation: travel 1.5s 3.6s var(--glide) both;
+}
+
+.agents[data-step="1"] .notes span,
+.agents[data-step="3"] .commits span {
+  color: var(--ink);
+}
+
+@media (max-width: 48rem) {
+  .agents .links .tab:first-child {
+    grid-column: auto;
+  }
+}

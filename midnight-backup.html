@@ -6,14 +6,26 @@
 <title>Midnight backup - Pablo Tamayo</title>
 <meta name="description" content="A nightly backup on a server that sleeps: hardware clock wake, restic snapshot, encrypted off-site copy and a desktop PC woken to keep a third one.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
-<script src="assets/scene.js?v=6117885e" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=08e2a150">
+<link rel="stylesheet" href="assets/scene.css?v=d0675e12">
+<link rel="stylesheet" href="assets/stage.css?v=8ce68bf7">
+<link rel="stylesheet" href="assets/closeups.css?v=9a98d16e">
+<link rel="stylesheet" href="assets/animations.css?v=b7ebf87c">
+<link rel="stylesheet" href="assets/scene-midnight-backup.css?v=176c01bf">
+<script src="assets/scene.js?v=178efc5f" defer></script>
 </head>
 <body class="deck">
 <main class="scene midnight" data-step="5" data-count-step="1" data-count-to="12" data-count-ms="6000">
   <header>
-    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="sleep-wake.html">Case study</a><a class="tab" href="falling-asleep.html">Falling asleep</a><a class="tab" href="waking-up.html">Waking up</a><a class="tab" href="midnight-backup.html" aria-current="page">Midnight backup</a><a class="tab" href="incidents.html">Incidents</a><a class="tab" href="results.html">Results</a></nav>
+    <nav class="links" aria-label="Site">
+      <a class="tab" href="index.html">All projects</a>
+      <a class="tab" href="sleep-wake.html">Case study</a>
+      <a class="tab" href="falling-asleep.html">Falling asleep</a>
+      <a class="tab" href="waking-up.html">Waking up</a>
+      <a class="tab" href="midnight-backup.html" aria-current="page">Midnight backup</a>
+      <a class="tab" href="incidents.html">Incidents</a>
+      <a class="tab" href="results.html">Results</a>
+    </nav>
     <h1>Midnight backup</h1>
   </header>
 
@@ -27,9 +39,18 @@
     </button>
 
     <div class="wire upload">
-      <i class="packet" style="--d:1s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/></svg></i>
-      <i class="packet" style="--d:2.2s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/></svg></i>
-      <i class="packet" style="--d:3.4s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/></svg></i>
+      <i class="packet" style="--d:1s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/>
+      </svg></i>
+      <i class="packet" style="--d:2.2s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/>
+      </svg></i>
+      <i class="packet" style="--d:3.4s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M12 12h12v8H12zM14.5 12V9.5a3.5 3.5 0 0 1 7 0V12"/>
+      </svg></i>
       <span>Encrypted copy</span>
     </div>
 
@@ -40,14 +61,27 @@
         <path class="port" d="M24 66h12v6H24z"/>
         <circle class="led" cx="130" cy="69" r="4"/>
       </svg>
-      <strong>Ark</strong><span class="status" data-steps="Waking|Git off, # s|Saving|Uploading|On|On">On</span>
+      <strong>Ark</strong>
+      <span class="status" data-steps="Waking|Git off, # s|Saving|Uploading|On|On">On</span>
     </button>
 
     <div class="wire pull">
-      <i class="packet bolt" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
-      <i class="packet bolt" style="--d:8.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M19 5l-7 9h6l-1 7 7-9h-6z"/></svg></i>
-      <i class="packet doc" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 13h18M9 17h11"/></svg></i>
-      <i class="packet doc" style="--d:1.6s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M9 9h18M9 13h18M9 17h11"/></svg></i>
+      <i class="packet bolt" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M19 5l-7 9h6l-1 7 7-9h-6z"/>
+      </svg></i>
+      <i class="packet bolt" style="--d:8.6s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M19 5l-7 9h6l-1 7 7-9h-6z"/>
+      </svg></i>
+      <i class="packet doc" style="--d:.6s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M9 9h18M9 13h18M9 17h11"/>
+      </svg></i>
+      <i class="packet doc" style="--d:1.6s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M9 9h18M9 13h18M9 17h11"/>
+      </svg></i>
       <b>Wake-on-LAN</b>
       <span>Read-only copy</span>
     </div>
@@ -59,7 +93,8 @@
         <path d="M62 74h36M62 82h20"/>
         <circle class="led" cx="97" cy="87" r="4"/>
       </svg>
-      <strong>Powerstation</strong><span class="status" data-steps="Off|Off|Off|Off|Waking|On">On</span>
+      <strong>Powerstation</strong>
+      <span class="status" data-steps="Off|Off|Off|Off|Waking|On">On</span>
     </button>
   </div>
 
@@ -154,7 +189,9 @@
         <path class="bytes" d="M100 178h268M400 178h68"/>
         <path class="mark track" d="M22 230v20"/><path class="mark good in" style="--d:8s" d="M22 230v20"/>
         <text x="40" y="246">Tonight’s snapshot</text>
-        <g class="in" style="--d:5.6s"><text x="468" y="246" class="dim end gone" style="--d:7.7s">Reading Drive’s list</text></g>
+        <g class="in" style="--d:5.6s">
+          <text x="468" y="246" class="dim end gone" style="--d:7.7s">Reading Drive’s list</text>
+        </g>
         <text x="468" y="246" class="end in" style="--d:8s">Found on Drive</text>
       </svg>
       <div class="explain">
@@ -194,8 +231,14 @@
         <text x="40" y="78">Google Drive</text><text x="460" y="78" class="end in" style="--d:1.6s">00:05:04</text>
         <path class="mark track" d="M22 104v20"/><path class="mark good in" style="--d:2.6s" d="M22 104v20"/>
         <text x="40" y="120">Powerstation</text><text x="460" y="120" class="end in" style="--d:2.6s">00:15:51</text>
-        <g class="in" style="--d:7s"><text x="40" y="190" class="dim">Ark asleep</text><text x="460" y="190" class="dim end">00:47</text></g>
-        <g class="in" style="--d:8s"><text x="40" y="226" class="dim">Powerstation off</text><text x="460" y="226" class="dim end">00:51</text></g>
+        <g class="in" style="--d:7s">
+          <text x="40" y="190" class="dim">Ark asleep</text>
+          <text x="460" y="190" class="dim end">00:47</text>
+        </g>
+        <g class="in" style="--d:8s">
+          <text x="40" y="226" class="dim">Powerstation off</text>
+          <text x="460" y="226" class="dim end">00:51</text>
+        </g>
       </svg>
       <div class="explain">
         <h2>Three copies</h2>

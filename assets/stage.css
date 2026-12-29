@@ -1,0 +1,163 @@
+/* The row of machines at the top of a scene, and the wires between them. */
+
+/* Each machine opens its own details. */
+.stage {
+  --size: clamp(5.2rem, 15vw, 12rem);
+  display: grid;
+  grid-template-columns: var(--size) 1fr var(--size) 1fr var(--size);
+  align-items: start;
+}
+
+.scene .device {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform .15s var(--ease);
+}
+
+.device:hover {
+  transform: scale(1.04);
+}
+
+.device:active {
+  transform: scale(.96);
+}
+
+.device > svg {
+  width: 100%;
+  height: auto;
+  margin-bottom: .4rem;
+}
+
+.device strong {
+  font-size: 1.3rem;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .25em;
+  transition: text-decoration-color .15s;
+}
+
+.device:hover strong,
+.device[aria-expanded="true"] strong {
+  text-decoration-color: var(--ink);
+}
+
+.device span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-top: .15rem;
+}
+
+.stage svg {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+
+.led {
+  fill: var(--bg);
+  transition: fill .25s, stroke .25s;
+}
+
+/* Wires meet the drawings at half their height. */
+.wire {
+  position: relative;
+  height: calc(var(--size) * 110 / 160);
+}
+
+.wire::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px);
+}
+
+.wire span,
+.wire b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 400;
+  transition: color .25s;
+}
+
+.wire span {
+  top: calc(50% + 1.4rem);
+}
+
+.wire b {
+  bottom: calc(50% + 1.4rem);
+}
+
+.packet {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 36px;
+  margin: -13px 0 0 -18px;
+  opacity: 0;
+}
+
+.packet svg {
+  fill: var(--bg);
+}
+
+/* Parts of the machines. Each page's stylesheet moves and lights them. */
+.ark svg {
+  transition: opacity .6s;
+}
+
+.prompt {
+  opacity: .35;
+}
+
+.spark .led {
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.port {
+  transition: fill .25s;
+}
+
+/* The laptop's lid, closed. */
+.lid {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(.05);
+  transition: transform .5s var(--ease);
+}
+
+/* A pulsing light stops with the scene. On incidents.html the light shows the
+   moment of the fix, so it plays on. */
+.scene.paused:not(.incidents) .ark .led {
+  animation-play-state: paused;
+}
+
+/* Phones */
+@media (max-width: 48rem) {
+  .packet {
+    width: 22px;
+    margin: -8px 0 0 -11px;
+  }
+  .device strong {
+    font-size: 1.05rem;
+  }
+  .device span {
+    font-size: .9rem;
+  }
+  .wire span,
+  .wire b {
+    display: none;
+  }
+}

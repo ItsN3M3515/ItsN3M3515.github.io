@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Easier to read code: one stylesheet per subject and page, a player with small named functions, one shape per line in the drawings. The pages look and work the same.
+
 ## 1.2.0
 
 - Walkthroughs of the dashboard and the Minecraft server platform, as scenes on this site instead of links to GitHub wikis.

@@ -1,0 +1,125 @@
+/* Case study: the whole system. Three computers sleep on the right, Spark stays on.
+   1: they fall asleep. 2: a command wakes them, each after its own time.
+   3 to 5: the machines the step is about are lit. */
+.overview header .facts {
+  margin-top: .5rem;
+}
+
+.overview .stage {
+  --size: clamp(5.6rem, 12.5vw, 11rem);
+  grid-template-columns: var(--size) 1fr var(--size) 1fr repeat(3, var(--size));
+}
+
+.overview .status {
+  white-space: nowrap;
+}
+
+.overview .device strong {
+  font-size: 1.15rem;
+}
+
+.overview .lid {
+  transform: none;
+}
+
+.overview .laptop .prompt {
+  opacity: 1;
+}
+
+.overview .explain .tab {
+  margin-top: 1.4rem;
+}
+
+.overview :is(.ark, .atlas, .tower) svg {
+  opacity: .4;
+}
+
+.overview:is([data-step="2"], [data-step="5"]) :is(.ark, .atlas, .tower) svg,
+.overview[data-step="3"] :is(.ark, .tower) svg,
+.overview[data-step="4"] :is(.ark, .atlas) svg {
+  opacity: 1;
+}
+
+.overview:is([data-step="2"], [data-step="5"]) :is(.ark, .atlas, .tower) .led,
+.overview[data-step="3"] :is(.ark, .tower) .led,
+.overview[data-step="4"] :is(.ark, .atlas) .led {
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.overview[data-step="0"] .ark .led {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.overview[data-step="1"] :is(.ark, .atlas, .tower) {
+  --at: 4.6s;
+}
+
+.overview[data-step="1"] .atlas {
+  --at: 5.2s;
+}
+
+.overview[data-step="1"] .tower {
+  --at: 5.8s;
+}
+
+.overview[data-step="1"] :is(.ark, .atlas, .tower) svg {
+  animation: dim .5s var(--at) both;
+}
+
+.overview[data-step="1"] :is(.ark, .atlas, .tower) .led {
+  animation: unlit .3s var(--at) both;
+}
+
+.overview[data-step="2"] .ark {
+  --at: 4.6s;
+}
+
+.overview[data-step="2"] .tower {
+  --at: 7.9s;
+}
+
+.overview[data-step="2"] .atlas {
+  --at: 8.3s;
+}
+
+.overview[data-step="2"] :is(.ark, .atlas, .tower) svg {
+  animation: rise .4s var(--at) both;
+}
+
+.overview[data-step="2"] :is(.ark, .atlas, .tower) .led {
+  animation: lamp .2s var(--at) both;
+}
+
+.overview:is([data-step="1"], [data-step="2"]) :is(.ark, .atlas, .tower) .status {
+  animation: said .3s var(--at) both;
+}
+
+.overview[data-step="2"] .packet {
+  animation: travel 1.5s var(--d) var(--glide) both;
+}
+
+.overview[data-step="2"] .wire span {
+  color: var(--ink);
+}
+
+@media (max-width: 48rem) {
+  /* Laptop and Spark above, the three computers below. */
+  .overview .stage {
+    --size: calc((100vw - 3rem) / 3);
+    grid-template-columns: repeat(3, var(--size));
+    row-gap: 1.2rem;
+  }
+  .overview .stage .magic {
+    display: none;
+  }
+  .overview .device > svg {
+    width: 78%;
+  }
+  .overview .wire {
+    height: calc(var(--size) * .78 * 110 / 160);
+  }
+  .overview .device strong {
+    font-size: 1rem;
+  }
+}

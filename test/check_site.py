@@ -13,85 +13,98 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_WORDS = 10
-FOOTER = "Pablo Tamayo"
 sys.path.insert(0, str(ROOT / "tools"))
 from stamp import stamped  # noqa: E402
 
+MAX_WORDS = 10
+NOT_WORDS = {"·", "→", "-"}
+FOOTER = "Pablo Tamayo"
 SKIP_TEXT_IN = {"script", "style", "title"}
 
 
+def main():
+    pages = sorted(path for path in ROOT.rglob("*.html") if ".git" not in path.parts)
+    if not pages:
+        print("no pages found", file=sys.stderr)
+        return 1
+    errors = [error for path in pages for error in check(path)]
+    for error in errors:
+        print(error, file=sys.stderr)
+    return 1 if errors else 0
+
+
+def check(path):
+    text = path.read_text(encoding="utf-8")
+    page = Page()
+    page.feed(text)
+    errors = [
+        *version_errors(text),
+        *length_errors(page.texts),
+        *link_errors(page.links, path.parent),
+        *footer_errors(page.footer),
+    ]
+    return [f"{path.relative_to(ROOT)}: {error}" for error in errors]
+
+
 class Page(HTMLParser):
+    """Collects a page's links, its footer, and the texts outside "explain"."""
+
     def __init__(self):
         super().__init__()
-        self.stack = []
+        self.open_tags = []  # (tag, whether it has the class "explain")
         self.texts = []
-        self.refs = []
+        self.links = []
         self.footer = []
 
     def handle_starttag(self, tag, attrs):
-        explain = "explain" in (dict(attrs).get("class") or "").split()
-        self.stack.append((tag, explain))
-        for name, value in attrs:
-            if name in ("href", "src") and value is not None:
-                self.refs.append(value)
+        classes = (dict(attrs).get("class") or "").split()
+        self.open_tags.append((tag, "explain" in classes))
+        self.links += [value for name, value in attrs if name in ("href", "src") and value is not None]
 
     def handle_endtag(self, tag):
-        while self.stack:
-            if self.stack.pop()[0] == tag:
+        # Tags without an end, such as <meta>, are closed by the next end tag around them.
+        while self.open_tags:
+            if self.open_tags.pop()[0] == tag:
                 break
 
     def handle_data(self, data):
         text = " ".join(data.split())
-        tags = [t for t, _ in self.stack]
-        if not text or any(t in SKIP_TEXT_IN for t in tags):
+        tags = {tag for tag, _ in self.open_tags}
+        if not text or tags & SKIP_TEXT_IN:
             return
-        if not any(explain for _, explain in self.stack):
+        if not any(explain for _, explain in self.open_tags):
             self.texts.append(text)
         if "footer" in tags:
             self.footer.append(text)
 
 
-def check(path):
-    errors = []
-    page = Page()
-    text = path.read_text(encoding="utf-8")
-    page.feed(text)
-    rel = path.relative_to(ROOT)
+def version_errors(text):
     if stamped(text) != text:
-        errors.append(f"{rel}: old asset version, run python3 tools/stamp.py")
+        yield "old asset version, run python3 tools/stamp.py"
 
-    for text in page.texts:
-        words = [w for w in text.split() if w not in ("·", "→", "-")]
-        if len(words) > MAX_WORDS:
-            errors.append(f"{rel}: {len(words)} words: {text!r}")
 
-    for ref in page.refs:
-        if ref.startswith(("#", "mailto:")):
+def length_errors(texts):
+    for text in texts:
+        count = sum(word not in NOT_WORDS for word in text.split())
+        if count > MAX_WORDS:
+            yield f"{count} words: {text!r}"
+
+
+def link_errors(links, folder):
+    for link in links:
+        if link.startswith(("#", "mailto:", "https://")):
             continue
-        if ref.startswith("http://"):
-            errors.append(f"{rel}: not https: {ref}")
-        elif ref.startswith("https://"):
+        if link.startswith("http://"):
+            yield f"not https: {link}"
             continue
-        else:
-            target = (path.parent / ref.split("#")[0].split("?")[0]).resolve()
-            if not target.is_relative_to(ROOT) or not target.exists():
-                errors.append(f"{rel}: missing local file: {ref}")
-
-    if page.footer != [FOOTER]:
-        errors.append(f"{rel}: footer must be only {FOOTER!r}, got {page.footer!r}")
-    return errors
+        target = (folder / link.split("#")[0].split("?")[0]).resolve()
+        if not target.is_relative_to(ROOT) or not target.exists():
+            yield f"missing local file: {link}"
 
 
-def main():
-    pages = sorted(p for p in ROOT.rglob("*.html") if ".git" not in p.parts)
-    if not pages:
-        print("no pages found", file=sys.stderr)
-        return 1
-    errors = [e for p in pages for e in check(p)]
-    for e in errors:
-        print(e, file=sys.stderr)
-    return 1 if errors else 0
+def footer_errors(footer):
+    if footer != [FOOTER]:
+        yield f"footer must be only {FOOTER!r}, got {footer!r}"
 
 
 if __name__ == "__main__":

@@ -6,14 +6,26 @@
 <title>Falling asleep - Pablo Tamayo</title>
 <meta name="description" content="How a Linux server decides that it is idle and suspends itself: holds, checks every minute, a hardware clock alarm and ACPI S3.">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="assets/site.css?v=f428a572">
-<link rel="stylesheet" href="assets/scene.css?v=f0bcf447">
-<script src="assets/scene.js?v=6117885e" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=08e2a150">
+<link rel="stylesheet" href="assets/scene.css?v=d0675e12">
+<link rel="stylesheet" href="assets/stage.css?v=8ce68bf7">
+<link rel="stylesheet" href="assets/closeups.css?v=9a98d16e">
+<link rel="stylesheet" href="assets/animations.css?v=b7ebf87c">
+<link rel="stylesheet" href="assets/scene-falling-asleep.css?v=b3b4f77c">
+<script src="assets/scene.js?v=178efc5f" defer></script>
 </head>
 <body class="deck">
 <main class="scene falling" data-step="5" data-count-step="3" data-count-to="30" data-count-ms="6000">
   <header>
-    <nav class="links" aria-label="Site"><a class="tab" href="index.html">All projects</a><a class="tab" href="sleep-wake.html">Case study</a><a class="tab" href="falling-asleep.html" aria-current="page">Falling asleep</a><a class="tab" href="waking-up.html">Waking up</a><a class="tab" href="midnight-backup.html">Midnight backup</a><a class="tab" href="incidents.html">Incidents</a><a class="tab" href="results.html">Results</a></nav>
+    <nav class="links" aria-label="Site">
+      <a class="tab" href="index.html">All projects</a>
+      <a class="tab" href="sleep-wake.html">Case study</a>
+      <a class="tab" href="falling-asleep.html" aria-current="page">Falling asleep</a>
+      <a class="tab" href="waking-up.html">Waking up</a>
+      <a class="tab" href="midnight-backup.html">Midnight backup</a>
+      <a class="tab" href="incidents.html">Incidents</a>
+      <a class="tab" href="results.html">Results</a>
+    </nav>
     <h1>Falling asleep</h1>
   </header>
 
@@ -28,9 +40,18 @@
     </button>
 
     <div class="wire hold">
-      <i class="packet" style="--d:0s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M18 6v7l5 3"/></svg></i>
-      <i class="packet" style="--d:2s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M18 6v7l5 3"/></svg></i>
-      <i class="packet" style="--d:4s"><svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="3"/><path d="M18 6v7l5 3"/></svg></i>
+      <i class="packet" style="--d:0s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M18 6v7l5 3"/>
+      </svg></i>
+      <i class="packet" style="--d:2s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M18 6v7l5 3"/>
+      </svg></i>
+      <i class="packet" style="--d:4s"><svg viewBox="0 0 36 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="33" height="23" rx="3"/>
+        <path d="M18 6v7l5 3"/>
+      </svg></i>
       <span>Hold, 15 min</span>
     </div>
 
@@ -41,7 +62,8 @@
         <path class="port" d="M24 66h12v6H24z"/>
         <circle class="led" cx="130" cy="69" r="4"/>
       </svg>
-      <strong>Ark</strong><span class="status" data-steps="On|On|On|Idle, # min|Idle, 30 min|Asleep">Asleep</span>
+      <strong>Ark</strong>
+      <span class="status" data-steps="On|On|On|Idle, # min|Idle, 30 min|Asleep">Asleep</span>
     </button>
 
     <div class="wire magic">

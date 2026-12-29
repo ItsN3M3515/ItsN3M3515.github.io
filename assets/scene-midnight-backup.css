@@ -1,0 +1,76 @@
+/* Midnight backup. Ark stands in the middle: Drive on the left, Powerstation
+   on the right. In step 4 one second is one and a quarter minutes. */
+.midnight .ark :is(.led, .port),
+.midnight .tower .led {
+  fill: var(--on);
+}
+
+.midnight :is(.ark, .tower) .led {
+  stroke: var(--on);
+}
+
+.midnight[data-step="0"] .ark .led {
+  animation: blink .5s steps(2, jump-none) 6;
+}
+
+.midnight .drive .led {
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.midnight:is([data-step="0"], [data-step="1"], [data-step="2"]) .drive .led {
+  fill: var(--bg);
+  stroke: var(--ink);
+}
+
+.midnight[data-step="3"] .drive .led {
+  animation: lamp .2s 8s both;
+}
+
+.midnight[data-step="3"] .upload .packet {
+  animation: travel 1.5s var(--d) var(--glide) reverse both;
+}
+
+.midnight[data-step="4"] .bolt,
+.midnight[data-step="5"] .doc {
+  animation: travel 1.2s var(--d) var(--glide) both;
+}
+
+.midnight[data-step="3"] .upload span,
+.midnight[data-step="4"] .pull b,
+.midnight[data-step="5"] .pull span {
+  color: var(--ink);
+}
+
+.midnight:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .tower svg {
+  opacity: .5;
+}
+
+.midnight:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .tower .led {
+  fill: var(--bg);
+  stroke: var(--ink);
+}
+
+.midnight[data-step="4"] .tower svg {
+  animation: lit .4s 10s both;
+}
+
+.midnight[data-step="4"] .tower .led {
+  animation: lamp .2s 10s both;
+}
+
+.midnight .open .span {
+  animation-duration: 4s;
+}
+
+.midnight .open .cursor {
+  animation-duration: 8s;
+  animation-delay: .6s;
+}
+
+@media (max-width: 48rem) {
+  /* Powerstation is a long name. */
+  .midnight .device strong {
+    font-size: .9rem;
+  }
+}

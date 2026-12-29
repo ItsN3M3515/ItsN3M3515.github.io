@@ -1,0 +1,43 @@
+/* Results. The machines a result is about are lit. Amber: Atlas's open fault. */
+.results .status {
+  white-space: nowrap;
+}
+
+.results .device svg {
+  opacity: .4;
+}
+
+.results .device .led {
+  fill: var(--bg);
+  stroke: var(--ink);
+}
+
+.results:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .ark svg,
+.results:is([data-step="2"], [data-step="4"]) .spark svg,
+.results:is([data-step="1"], [data-step="2"], [data-step="4"], [data-step="5"]) .atlas svg {
+  opacity: 1;
+}
+
+.results:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"], [data-step="4"]) .ark .led,
+.results:is([data-step="2"], [data-step="4"]) .spark .led,
+.results:is([data-step="1"], [data-step="2"], [data-step="4"]) .atlas .led {
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.results[data-step="5"] .atlas .led {
+  fill: var(--warn);
+  stroke: var(--warn);
+}
+
+.results[data-step="2"] .magic .packet {
+  animation: travel 1.5s var(--d) var(--glide) both;
+}
+
+.results[data-step="2"] .to-ark .packet {
+  animation-direction: reverse;
+}
+
+.results[data-step="2"] .magic span {
+  color: var(--ink);
+}

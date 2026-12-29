@@ -1,0 +1,74 @@
+/* Incidents. Each step is about one machine; the other two are dimmed. Its light
+   is amber until the moment of the fix (--fix), then green. */
+.incidents .device svg {
+  opacity: .4;
+}
+
+.incidents .status {
+  white-space: nowrap;
+}
+
+.incidents:is([data-step="0"], [data-step="1"]) .ark svg,
+.incidents:is([data-step="2"], [data-step="4"]) .spark svg,
+.incidents[data-step="3"] .atlas svg {
+  opacity: 1;
+}
+
+.incidents .device .led {
+  fill: var(--bg);
+  stroke: var(--ink);
+}
+
+.incidents:is([data-step="0"], [data-step="1"]) .ark .led,
+.incidents:is([data-step="2"], [data-step="4"]) .spark .led,
+.incidents[data-step="3"] .atlas .led {
+  fill: var(--on);
+  stroke: var(--on);
+  animation: fixed .3s var(--fix) both;
+}
+
+.incidents[data-step="0"] {
+  --fix: 5.4s;
+}
+
+.incidents[data-step="1"] {
+  --fix: 8s;
+}
+
+.incidents:is([data-step="2"], [data-step="4"]) {
+  --fix: 7.4s;
+}
+
+/* Atlas was fixed when it switched itself off: its light goes out. */
+.incidents[data-step="3"] {
+  --fix: 8s;
+}
+
+.incidents[data-step="3"] .atlas .led {
+  fill: var(--bg);
+  stroke: var(--ink);
+}
+
+.incidents[data-step="2"] .magic .packet {
+  animation: travel 1.5s var(--d) var(--glide) both;
+}
+
+.incidents[data-step="2"] .magic span {
+  color: var(--ink);
+}
+
+.incidents .steps {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.incidents .open .span {
+  animation-duration: 1.2s;
+}
+
+.incidents .open .old-hold {
+  animation-duration: 4s;
+}
+
+.incidents .open .run {
+  animation-duration: 8s;
+}

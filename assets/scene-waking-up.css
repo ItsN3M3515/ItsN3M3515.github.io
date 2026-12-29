@@ -1,0 +1,45 @@
+/* Waking up. A command goes from the laptop to Spark, and Spark wakes Ark.
+   0 to 3: Ark is asleep. The light pulses slowly, like a suspended laptop. */
+.waking:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .ark svg {
+  opacity: .5;
+}
+
+.waking:is([data-step="0"], [data-step="1"], [data-step="2"], [data-step="3"]) .ark .led {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+/* 1: the message waits at ntfy.sh until Spark polls, 7 s later. */
+.waking[data-step="1"] .command .packet {
+  animation: relay 7s 5.2s both;
+}
+
+.waking[data-step="1"] .command :is(span, b),
+.waking[data-step="3"] .magic span {
+  color: var(--ink);
+}
+
+/* 3: three bursts at their real times, 0, 3 and 10 s. */
+.waking[data-step="3"] .magic .packet {
+  animation: travel 1.5s var(--d) var(--glide) both;
+}
+
+.waking[data-step="1"] .prompt {
+  opacity: 1;
+  animation: cursor 1s steps(1) 3;
+}
+
+/* 4: waking, 5: on. */
+.waking[data-step="4"] .ark .led {
+  animation: blink .5s steps(2, jump-none) 6;
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.waking[data-step="5"] .ark .led {
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.waking:is([data-step="4"], [data-step="5"]) .port {
+  fill: var(--on);
+}

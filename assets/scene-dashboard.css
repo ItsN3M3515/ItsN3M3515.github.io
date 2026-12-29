@@ -1,0 +1,55 @@
+/* Dashboard. The home lab on the left, the dashboard in the middle, its public
+   copy on the right. The parts a step is about are lit. */
+.lab header .facts {
+  margin-top: .25rem;
+}
+
+.lab .stage {
+  --size: clamp(5.2rem, 12.5vw, 11rem);
+}
+
+.lab .device :is(strong, .status) {
+  white-space: nowrap;
+}
+
+.lab .device svg {
+  opacity: .4;
+}
+
+.lab .board svg,
+.lab:is([data-step="0"], [data-step="1"], [data-step="2"]) .machines svg,
+.lab[data-step="4"] .public svg {
+  opacity: 1;
+}
+
+.lab .device .led {
+  fill: var(--on);
+  stroke: var(--on);
+}
+
+.lab[data-step="1"] .machines .led {
+  fill: var(--bg);
+  stroke: var(--ink);
+}
+
+.lab[data-step="1"] .board .led {
+  fill: var(--warn);
+  stroke: var(--warn);
+  animation: old-data .3s 4.2s both;
+}
+
+.lab[data-step="0"] .checks .packet,
+.lab[data-step="4"] .copy .packet {
+  animation: travel 1.5s var(--d) var(--glide) both;
+}
+
+.lab[data-step="0"] .checks span,
+.lab[data-step="4"] .copy span {
+  color: var(--ink);
+}
+
+@media (max-width: 48rem) {
+  .lab .links .tab:first-child {
+    grid-column: auto;
+  }
+}

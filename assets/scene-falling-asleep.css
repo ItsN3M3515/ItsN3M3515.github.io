@@ -1,0 +1,46 @@
+/* Falling asleep. Ark stands in the middle: holds come from the laptop, and
+   Spark is the way back. */
+.falling :is(.lid, .lid + path) {
+  vector-effect: non-scaling-stroke;
+}
+
+.falling .laptop .prompt {
+  opacity: 0;
+}
+
+/* 0: three holds, 5 min apart at 2.5 min/s, then the lid closes. */
+.falling[data-step="0"] .lid {
+  animation: shut .5s 6.2s var(--ease) both;
+}
+
+.falling[data-step="0"] .laptop .prompt {
+  animation: vanish .1s 6.2s both;
+}
+
+.falling[data-step="0"] .hold .packet {
+  animation: travel 1.2s var(--d) var(--glide) both;
+}
+
+.falling[data-step="0"] .hold span,
+.falling[data-step="5"] .magic span {
+  color: var(--ink);
+}
+
+.falling .ark :is(.led, .port) {
+  fill: var(--on);
+}
+
+.falling .ark .led {
+  stroke: var(--on);
+}
+
+/* 5: suspended. The network port stays lit. */
+.falling[data-step="5"] .ark svg {
+  opacity: .5;
+}
+
+.falling[data-step="5"] .ark .led {
+  fill: var(--bg);
+  stroke: var(--ink);
+  animation: breathe 3s ease-in-out infinite;
+}

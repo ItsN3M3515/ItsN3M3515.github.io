@@ -6,7 +6,7 @@
 
 This is the source of my portfolio. It shows my home lab as short animated scenes: how servers fall asleep, how a small board wakes them, how the nightly backup runs, and what went wrong on the way.
 
-Plain HTML, CSS and one JavaScript file of about 100 lines. No framework, no build step, no tracking.
+Plain HTML, CSS and one JavaScript file of about 200 lines. No framework, no build step, no tracking.
 
 ## Made with AI agents
 
@@ -36,7 +36,10 @@ After changing a file in `assets/`, run `python3 tools/stamp.py`. It puts the ne
 | `ai-agents.html` | How AI agents work in the home lab |
 | `dashboard.html` | Walkthrough of the home lab dashboard |
 | `minecraft.html` | Walkthrough of the Minecraft server platform |
-| `assets/scene.js`, `assets/scene.css` | The player and the drawings, shared by all scenes |
+| `assets/scene.js` | The player, shared by all scenes |
+| `assets/site.css`, `assets/scene.css` | The look of the site, and the layout of a scene |
+| `assets/stage.css`, `assets/closeups.css`, `assets/animations.css` | The machines, the drawings beside the text, and how they move |
+| `assets/scene-<page>.css` | What happens in each step of one page |
 | `test/`, `tools/` | Checks, local preview, file versions |
 
 ## License
